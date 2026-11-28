@@ -1,6 +1,7 @@
 # MiniNet: corrected component-and-connector architecture
 
-Status: agreed design baseline, before implementation.
+Status: Stage 1 architecture baseline completed; application implementation has
+not started. Parser and rendering limitations are recorded in [validation.md](validation.md).
 
 This document transcribes the architecture in the MiniNet report supplied as
 `Oussalah_cours.pdf`, incorporating the corrections agreed during review. It
@@ -286,29 +287,32 @@ placed under `src/infrastructure/database/`. Import checks must enforce these ru
 | EF-02 | UserManager, PostManager, Storage | validateSession, createPost | Post-kind validation; persisted text/image/link posts through UI |
 | EF-03 | UserManager, PostManager, FriendManager, Storage | validateSession, getFeed, getFriendIds | Friend-only query; stable ordering; unrelated user's posts excluded |
 | EF-04 | UserManager, MessageService, Storage | validateSession, sendMessage, getConversation, getMessages | Exchange between two accounts; denial to a third user |
-| EF-05 | UserManager, FriendManager, Storage | validateSession, addFriend, removeFriend, getFriends | Mutuality; duplicate/self-add handling; removal on both sides |
+| EF-05 | UserManager, FriendManager, Storage | validateSession, searchUsers, addFriend, removeFriend, getFriends | Mutuality; duplicate/self-add handling; removal on both sides |
 
 As code is written, add actual operation signatures, files, and test references.
-Matching folder names alone does not demonstrate conformance.
+Matching folder names alone does not demonstrate conformance. The dedicated
+[traceability matrix](traceability.md) records provided/required ports, connector
+paths, planned code locations, and planned tests for EF-01 through EF-05.
 
 ## 8. ADL representation
 
-The report contains an ACME structural description of this topology. Its eight
-modeled elements comprise six core components plus WebClient and PostgreSQL.
-The eleven connector instances and twenty-two attachments are specified in
-section 4. Preserve those names and links in the eventual standalone
-`docs/architecture/mininet.acme` file.
+The standalone [mininet.acme](mininet.acme) transcribes the report's topology with
+the agreed corrections. Its eight modeled elements comprise six core components
+plus WebClient and PostgreSQL. It declares the eleven connector instances and
+twenty-two attachments specified in section 4.
 
-In that representation, update UserServices to include logout and searchUsers;
-replace generic CRUD annotations with the domain repository capabilities above.
-The report's `direction` and `operations` properties are descriptive annotations,
-not automatic proofs of interface compatibility. Connector family names describe
-shared mechanisms; explicit reusable ACME types can be added when the selected
-grammar/tool is established.
+UserServices includes logout and searchUsers; Repository annotations describe
+domain-oriented capabilities rather than generic CRUD. Supporting profile/post
+operations are identified as secondary. The `direction`, `operations`, and
+`connectorFamily` properties are descriptive annotations, not automatic proofs of
+interface compatibility. Four family names identify shared connector mechanisms;
+the model does not claim to instantiate reusable ACME Connector Types.
 
-ACME parser validation has not been performed. This Markdown document does not
-replace the assignment's architectural-language deliverable; extract and validate
-the standalone ACME source during architecture consolidation.
+The source uses explicit Role declarations and an Attachments block, with syntax
+reviewed against the published CMU Acme/Armani BNF. ACME parser validation has not
+been performed: no ACME parser is configured in this repository or available under
+the checked command names on PATH. [Validation details](validation.md) distinguish
+reference/structural checks from parser, diagram-rendering, and code validation.
 
 ## 9. Reproducible deployment target
 

@@ -1,6 +1,6 @@
 ---
 name: mininet-codebase
-version: 1.0.0
+version: 1.1.0
 description: Instructions for an AI coding agent to design, implement, test, and document the MiniNet component-and-connector social-network prototype.
 language: en
 ---
@@ -8,6 +8,13 @@ language: en
 # MiniNet — Codebase Generation Skill
 
 > **Purpose:** This file is the implementation brief and operating contract for an AI coding agent. Follow it when creating or modifying the MiniNet repository. The result must be a working, understandable prototype whose code structure can be traced back to the component-and-connector (C&C) architecture.
+
+Read `AGENTS.md`, `docs/PROGRESS.md`, `docs/IMPLEMENTATION_PLAN.md`, and
+`docs/architecture/README.md` before working. They record the corrected design,
+current scope, workflow exception, and shared handover requirements. The original
+assignment/course PDFs are in `docs/references/`. Team technology choices and
+supporting features below are not additional assignment requirements. All code
+examples and proposed paths are design targets until actually implemented.
 
 ## 0. Instructions to the coding agent
 
@@ -49,6 +56,7 @@ The project is complete only when:
 - unit/integration tests cover the principal business rules and security boundaries;
 - lint, type-check, tests, and production build pass;
 - setup, migration, seed, and execution steps are documented;
+- `docker compose up --build` runs the application and PostgreSQL from a clean checkout with documented Docker/internet prerequisites;
 - a demonstrator can explain the correspondence between one requirement, the architecture, and the code.
 
 ---
@@ -136,26 +144,19 @@ Do not count `WebClient` or `PostgreSQL` as additional business components.
 ### 2.2 High-level dependency structure
 
 ```text
-                         REST / HTTP
-  WebClient  -------------------------------->  ApplicationAPI
-                                                     |
-                         synchronous procedure calls|
-                     +-------------------------------+-------------------------------+
-                     |               |               |               |
-                     v               v               v               v
-                UserManager      PostManager      FriendManager    MessageService
-                     |               |               |               |
-                     |               +---- FriendLookup ----------->|
-                     |               |                               |
-                     +---------------+---------------+---------------+
-                                     |
-                         RepositoryAccess (sync)
-                                     v
-                                  Storage
-                                     |
-                           DatabaseConnector / SQL
-                                     v
-                                 PostgreSQL
+WebClient -- HTTP --> ApplicationAPI (route adapters + application facade)
+                         |-- UserCall ------> UserManager
+                         |-- PostCall ------> PostManager
+                         |-- FriendCall ----> FriendManager
+                         `-- MessageCall ---> MessageService
+
+PostManager -- FriendLookupCall/getFriendIds --> FriendManager.FriendLookup
+
+UserManager    -- RepoUser ----> Storage
+PostManager    -- RepoPost ----> Storage
+FriendManager  -- RepoFriend --> Storage
+MessageService -- RepoMessage -> Storage
+Storage -- DatabaseConnector/SQL --> PostgreSQL
 ```
 
 The diagram is conceptual. The authoritative dependencies are the component ports and connector attachments below.
@@ -179,7 +180,7 @@ The diagram is conceptual. The authoritative dependencies are the component port
 
 **Rules:**
 
-- Route handlers are thin HTTP adapters. They delegate to `ApplicationAPI`; they do not contain business logic.
+- Route handlers and the application facade together implement the single architectural `ApplicationAPI` component. Handlers delegate to its facade; neither owns business logic.
 - `ApplicationAPI` reads the session cookie and asks `UserManager` to validate it.
 - It passes the resulting server-validated `userId` to protected business operations.
 - It must never trust a `userId` supplied by the browser as the identity of the caller.
@@ -197,6 +198,10 @@ Required operations:
 - `register(input)`
 - `authenticate(credentials)`
 - `validateSession(token)`
+- `logout(token)` — revoke the session; the HTTP adapter clears its cookie.
+
+Secondary operations retained from the report, implemented only when needed:
+
 - `getProfile(userId)`
 - `updateProfile(userId, input)`
 
@@ -225,9 +230,12 @@ Supporting operation for the friend-management UI:
 Required operations:
 
 - `createPost(authorId, input)`
+- `getFeed(userId, pagination)`
+
+Secondary operations retained from the report, not prerequisites for the five core functions:
+
 - `deletePost(actorId, postId)`
 - `getPost(viewerId, postId)`
-- `getFeed(userId, pagination)`
 
 **Required ports:**
 
@@ -290,6 +298,7 @@ Required operations:
 - Before returning a conversation or its messages, verify that the requester is one of its participants.
 - Never trust a participant ID from the request as proof that the requester is authorized.
 - Messages are ordered oldest first within a conversation page, with stable cursor pagination.
+- Friendship is not required to exchange messages in this baseline. MessageService has no FriendLookup dependency, and removing a friendship does not delete an existing conversation.
 
 #### `Storage`
 
@@ -496,8 +505,11 @@ mininet/
 │   ├── architecture/
 │   │   ├── README.md
 │   │   ├── mininet.acme
-│   │   ├── component-connectors.md
+│   │   ├── validation.md
 │   │   └── traceability.md
+│   ├── IMPLEMENTATION_PLAN.md
+│   ├── PROGRESS.md
+│   ├── references/
 │   └── demo.md
 │
 ├── .env.example
@@ -508,7 +520,8 @@ mininet/
 ├── tsconfig.json
 ├── eslint.config.*
 ├── README.md
-└── SKILL.md
+├── AGENTS.md
+└── MiniNet-SKILL.md
 ```
 
 ### Structure rules
@@ -519,6 +532,7 @@ mininet/
 - `src/infrastructure/**` contains technical adapters such as Prisma Client, password hashing, token generation, and dependency composition.
 - `src/ui/**` contains reusable browser UI elements. It must not import server-only modules.
 - `prisma/**` is part of the `Storage` implementation boundary.
+- `src/infrastructure/database/` is also part of Storage's implementation boundary, not permission for arbitrary infrastructure or business modules to import Prisma.
 - Tests should reflect the component boundaries; avoid one enormous end-to-end-only test suite.
 - It is acceptable to use fewer files for a small implementation, but the six component boundaries must remain explicit and discoverable.
 
@@ -814,6 +828,10 @@ Do not expose stack traces, SQL errors, Prisma errors, password hashes, or inter
 
 ### 8.1 Required routes
 
+The core routes below implement the five functions and their session/search support.
+`GET/PATCH /api/profile` and `GET/DELETE /api/posts/:postId` are secondary routes
+retained from the draft; expose them only when their supporting features are included.
+
 | Method | Route | Authentication | Purpose |
 |---|---|---|---|
 | `POST` | `/api/auth/register` | Public | Create an account. |
@@ -872,7 +890,7 @@ Keep the interface minimal, coherent, and demonstrable. Use accessible semantic 
 - `/friends`: search users, add/remove friends, and display the current friend list.
 - `/messages`: select a user/friend and open a conversation.
 - `/messages/[conversationId]`: display messages and send a new one, or use an equally clear route design that preserves the same component/API flow.
-- `/profile`: display and optionally edit the current user's basic public profile.
+- Optional supporting page `/profile`: display/edit the current user's basic public profile when included; it is not a prerequisite for the required functions.
 
 ### 9.2 UX behavior
 
@@ -890,7 +908,7 @@ Keep the interface minimal, coherent, and demonstrable. Use accessible semantic 
 ### 9.3 Avoid unnecessary frontend complexity
 
 - Do not add a global client state library unless a real need appears.
-- Prefer server components for read-only data loading and small client components for interactive forms.
+- Initially, browser feature reads and mutations use HTTP routes and the ApplicationAPI facade, with small client components for interactive data/forms. Server components may provide layout and protected-page checks through the application boundary and UserManager. Any later server-rendered feature reads must document their application-layer entry and connector mapping; never access Prisma/Storage directly or add server-to-self HTTP merely to imitate the diagram.
 - Do not duplicate API/domain types in multiple places; import shared safe DTO types where appropriate.
 - Never import server-only files, Prisma, Node crypto, or password/session internals into client bundles.
 
@@ -947,7 +965,7 @@ Write unit tests for each business component using fake implementations of requi
 - invalid post-kind combinations are rejected;
 - feed asks `FriendLookup` for the user's friends;
 - feed query is restricted to those friend IDs and is ordered newest first;
-- a user cannot delete another user's post.
+- if post deletion is included, a user cannot delete another user's post.
 
 **FriendManager**
 
@@ -975,7 +993,7 @@ Test at minimum:
 - persistence of sessions and revocation;
 - creating a friendship and observing it from both users;
 - creating posts and retrieving only friend posts in the feed;
-- deleting a post as its author and rejecting deletion by another user;
+- if post deletion is included, deleting as its author and rejecting deletion by another user;
 - sending a message and retrieving it as either participant;
 - rejecting retrieval by a third user.
 
@@ -1012,11 +1030,11 @@ Maintain `docs/architecture/traceability.md` with a table like this and update i
 
 | Requirement | Components | Main operation(s) | Expected code location |
 |---|---|---|---|
-| EF-01 | `ApplicationAPI`, `UserManager`, `Storage` | `register`, `authenticate`, `validateSession` | `app/api/auth/**`, `src/components/application-api/**`, `src/components/user-manager/**`, `src/components/storage/**` |
+| EF-01 | `ApplicationAPI`, `UserManager`, `Storage` | `register`, `authenticate`, `validateSession`, `logout` | `app/api/auth/**`, `src/components/application-api/**`, `src/components/user-manager/**`, `src/components/storage/**` |
 | EF-02 | `ApplicationAPI`, `UserManager`, `PostManager`, `Storage` | `validateSession`, `createPost` | `app/api/posts/**`, `src/components/post-manager/**`, `src/components/storage/**` |
 | EF-03 | `ApplicationAPI`, `UserManager`, `PostManager`, `FriendManager`, `Storage` | `validateSession`, `getFeed`, `getFriendIds` | `app/api/feed/**`, `src/components/post-manager/**`, `src/components/friend-manager/**`, `src/components/storage/**` |
 | EF-04 | `ApplicationAPI`, `UserManager`, `MessageService`, `Storage` | `validateSession`, `sendMessage`, `getConversation`, `getMessages` | `app/api/conversations/**`, `src/components/message-service/**`, `src/components/storage/**` |
-| EF-05 | `ApplicationAPI`, `UserManager`, `FriendManager`, `Storage` | `validateSession`, `addFriend`, `removeFriend`, `getFriends` | `app/api/friends/**`, `src/components/friend-manager/**`, `src/components/storage/**` |
+| EF-05 | `ApplicationAPI`, `UserManager`, `FriendManager`, `Storage` | `validateSession`, `searchUsers`, `addFriend`, `removeFriend`, `getFriends` | `app/api/users/search/**`, `app/api/friends/**`, `src/components/user-manager/**`, `src/components/friend-manager/**`, `src/components/storage/**` |
 
 For each major operation, be able to show:
 
@@ -1041,7 +1059,7 @@ Must contain:
 
 - project description and scope;
 - architecture summary and link to `docs/architecture/README.md`;
-- prerequisites (Node.js, pnpm, PostgreSQL);
+- teacher/demo prerequisites (Docker with Compose and initial internet access) plus separate developer prerequisites (Node.js, pnpm, PostgreSQL);
 - installation commands;
 - environment setup;
 - database migration and seed commands;
@@ -1137,99 +1155,42 @@ pnpm db:seed
 pnpm dev
 ```
 
-If Docker Compose is provided, keep it simple and use it only to run PostgreSQL for local development. Do not containerize every logical component separately.
+Docker Compose is required for the teacher-facing reproduction path. Run the
+Next.js application and PostgreSQL as two long-lived services; migration/seed
+initialization may use a short-lived service. Wait for database readiness, apply
+committed migrations before serving requests, provide repeatable local demo seeding,
+and persist data across restarts. Target `docker compose up --build` with one
+documented localhost URL, no external cloud account, and no manual Node/database
+installation on the teacher's PC. Document initial internet/Docker requirements,
+shutdown, and a separate destructive reset. A developer-only DB Compose service
+may also be provided. Do not containerize each logical component independently.
 
 ---
 
 ## 15. Implementation order for an AI coding agent
 
-Work in the following order. Do not implement every UI screen first and postpone the architecture.
+`docs/IMPLEMENTATION_PLAN.md` is the authoritative ten-stage delivery plan. Keep
+its stage overview synchronized with `docs/PROGRESS.md`; do not maintain a competing
+phase sequence here. Complete each feature's UI, API, business behavior, persistence,
+and relevant tests together after the foundation is ready.
 
-### Phase 1 — Repository inspection and scaffold
+| Stage | Scope | Completion target |
+|---|---|---|
+| 1 | Architecture consolidation, ACME, traceability, brief alignment | All representations agree; parser-validation status is explicit |
+| 2 | Minimal Next.js scaffold, versions, tooling, developer DB service | Empty app starts, lints, type-checks, and builds |
+| 3 | Shared domain contracts, required/provided ports, composition, import checks | Interfaces type-check and boundary enforcement is operational |
+| 4 | Storage, schema/migrations, transactions, repositories, seed | Empty-database migrations and isolated integration tests pass |
+| 5 | Authentication vertical slice including UI and logout | Browser registration/login/protected-page/logout works |
+| 6 | Application/database Docker packaging, migration/seed initialization | Clean checkout starts through docker compose up --build |
+| 7 | Friends vertical slice including search, FriendLookup, UI, tests | Mutual add/remove works from both accounts |
+| 8 | Publishing and friends' feed vertical slice | Friend sees a post; unrelated user does not; required post kinds work |
+| 9 | Private messaging vertical slice | Persisted two-user exchange with third-user denial |
+| 10 | Full verification, real traceability, report, reproducible demo | Five requirements and architectural conformance demonstrated |
 
-1. Inspect the repository, current package manager, existing code, and environment.
-2. Identify reusable working code and preserve it.
-3. Scaffold or adapt Next.js App Router + TypeScript.
-4. Configure strict TypeScript, lint, formatting, testing, environment validation, and path aliases.
-5. Add the README and initial architecture documentation.
-
-**Exit condition:** the empty application starts, type-checks, lints, and builds.
-
-### Phase 2 — Architecture contracts and storage
-
-1. Define shared domain types.
-2. Define all component provided/required port interfaces.
-3. Define `StoragePort` and domain-oriented repositories.
-4. Create Prisma schema and PostgreSQL migrations for User, Session, Post, Friendship, Conversation, and Message.
-5. Implement `Storage` and Prisma mapping.
-6. Build the dependency composition root.
-7. Add a repository-boundary rule preventing Prisma imports outside Storage/infrastructure.
-
-**Exit condition:** migrations apply successfully and repository integration tests pass.
-
-### Phase 3 — UserManager and ApplicationAPI authentication flow
-
-1. Implement registration, password hashing, authentication, session creation, validation, and logout/revocation.
-2. Add profile retrieval/update and safe user search if needed by the UI.
-3. Implement `ApplicationAPI` authentication orchestration and standard HTTP error mapping.
-4. Implement auth Route Handlers.
-5. Test invalid credentials, expired sessions, and logout.
-
-**Exit condition:** a user can register, log in, obtain a secure cookie, access a protected endpoint, and log out.
-
-### Phase 4 — FriendManager
-
-1. Implement canonical mutual friendship pair handling.
-2. Implement add, remove, list, and `getFriendIds`.
-3. Add constraints and concurrency-safe duplicate handling.
-4. Add the friend search/add/remove API flow.
-5. Test mutuality, self-add rejection, duplicates, and removal.
-
-**Exit condition:** two users see the same friendship from both sides.
-
-### Phase 5 — PostManager and feed
-
-1. Implement validation for the three post kinds.
-2. Implement create, get, owner-only delete, and paginated friend feed.
-3. Inject the `FriendLookup` port, not the FriendManager implementation.
-4. Add post/feed Route Handlers.
-5. Test feed isolation and post ownership.
-
-**Exit condition:** a user's post appears in a friend's feed and not in an unrelated user's feed.
-
-### Phase 6 — MessageService
-
-1. Implement canonical two-participant conversation lookup/creation.
-2. Implement message creation, list pagination, and participant authorization.
-3. Add conversation/message Route Handlers.
-4. Test that a third user cannot read the conversation.
-
-**Exit condition:** two users can exchange persisted private messages, and other users are denied access.
-
-### Phase 7 — WebClient UI
-
-1. Implement registration/login.
-2. Implement authenticated layout/navigation.
-3. Implement feed and post creation.
-4. Implement user search and friend management.
-5. Implement conversation selection and message history/composer.
-6. Implement profile page.
-7. Add loading, empty, and error states.
-8. Ensure server-side protection of social pages.
-
-**Exit condition:** all five functional requirements are demonstrable through the browser.
-
-### Phase 8 — Verification and handover
-
-1. Run unit and integration tests.
-2. Run Playwright end-to-end tests.
-3. Run import-boundary checks.
-4. Run lint, type-check, production build, and migration checks.
-5. Inspect the generated code for direct DB access outside Storage and identity spoofing.
-6. Update architecture diagrams, ACME file, traceability, README, and demo script.
-7. Produce a concise final report of implemented features, commands executed, test results, and remaining limitations.
-
-**Exit condition:** all definition-of-done criteria in §0 are met, or every unmet criterion is explicitly listed with a reason.
+Do not defer all UI work to the end. Profile editing and post lookup/deletion are
+secondary capabilities; include them only after required behavior or when needed
+by a demonstrated flow. Update progress after meaningful changes and before
+handover; report failed/unrun checks rather than marking an incomplete gate passed.
 
 ---
 

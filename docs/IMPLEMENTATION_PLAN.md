@@ -1,6 +1,8 @@
 # MiniNet implementation plan
 
-Status: planning only. No application implementation has started.
+Status: Stage 1 architecture consolidation completed. No application implementation
+has started; Stage 2 is next. Evidence and limitations are recorded in
+[architecture/validation.md](architecture/validation.md) and [PROGRESS.md](PROGRESS.md).
 
 Architecture reference: [corrected C&C architecture](architecture/README.md).
 Hard rules: [AGENTS.md](../AGENTS.md). Current status and handovers:
@@ -35,7 +37,7 @@ explicitly document the remaining gap before building dependent work.
 
 | Stage | Outcome | Depends on | Status |
 |---|---|---|---|
-| 1 | Consistent architectural contracts and deliverables | Existing report and agreed corrections | In progress |
+| 1 | Consistent architectural contracts and deliverables | Existing report and agreed corrections | Complete |
 | 2 | Minimal application and development tooling | 1 | Pending |
 | 3 | Domain ports, component wiring, boundary enforcement | 2 | Pending |
 | 4 | Migrated database and working Storage | 3 | Pending |
@@ -64,6 +66,13 @@ Deliverables:
 
 Completion gate: all architectural representations agree; each required capability
 has an owner, a provided port, required dependencies, and a planned evidence path.
+
+Completed deliverables: corrected [architecture](architecture/README.md), standalone
+[ACME model](architecture/mininet.acme), [traceability](architecture/traceability.md),
+and aligned `MiniNet-SKILL.md`. [Validation record](architecture/validation.md)
+documents source/BNF review and passing structural consistency checks. ACME parser
+validation and Mermaid visual rendering were not performed; the former is explicitly
+recorded as permitted by this stage's deliverable. Application evidence remains planned.
 
 ## Stage 2 - Scaffold a minimal runnable application
 
@@ -229,4 +238,4 @@ reproduce the demo from the written instructions.
   architecture and traceability in the same change.
 - Do not add a second backend framework, microservices, brokers, realtime features,
   upload storage, or recommendations without a separately agreed scope change.
-- The next executable step is Stage 1; this document itself authorizes no coding.
+- The next implementation step is Stage 2; this document itself authorizes no coding.
