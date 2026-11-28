@@ -61,10 +61,13 @@ model, not an ACME language parser or an implementation test suite.
 - Mermaid topology and sequence sources were checked structurally, but not
   rendered during Stage 1. They remain editable sources; inspect their rendered
   readability before final presentation/report export.
-- No application code, TypeScript interfaces, routes, database schema, or tests
-  exist. Every code/test path in [traceability.md](traceability.md) is planned.
+- At the Stage 1 review, no application code or tests existed. Stage 2 subsequently
+  added the runnable landing page and environment configuration tests. Business
+  interfaces, social routes, database schema, and requirement tests remain planned
+  in [traceability.md](traceability.md).
 - No npm/pnpm checks, build, Docker startup, runtime security checks, or database
   integration tests apply at this documentation-only stage.
 
 Stage 1 permits an explicitly recorded parser-validation limitation. Its completed
-gate establishes a coherent design and planned evidence, not a working prototype.
+gate establishes a coherent design and planned evidence, not a functional social
+prototype. Later implementation evidence is recorded in `docs/PROGRESS.md`.

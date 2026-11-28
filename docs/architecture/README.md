@@ -1,13 +1,15 @@
 # MiniNet: corrected component-and-connector architecture
 
-Status: Stage 1 architecture baseline completed; application implementation has
-not started. Parser and rendering limitations are recorded in [validation.md](validation.md).
+Status: Stage 1 architecture baseline and Stage 2 application foundation completed.
+Business component implementation has not started. Parser and architecture-diagram
+rendering limitations are recorded in [validation.md](validation.md).
 
 This document transcribes the architecture in the MiniNet report supplied as
 `Oussalah_cours.pdf`, incorporating the corrections agreed during review. It
 preserves the report's six core components and connector topology. Repository
-paths, interfaces, tests, and deployment commands below describe targets; they
-must not be interpreted as existing or verified implementation.
+paths, interfaces, tests, and full-stack deployment commands below describe targets
+unless explicitly implemented in the scaffold. The root README and progress log
+record currently executable commands and evidence.
 
 ## 1. Context and requirements
 

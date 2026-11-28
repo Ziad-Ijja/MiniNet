@@ -1,0 +1,52 @@
+@import "tailwindcss" source(none);
+@source "./";
+@source "../src/ui";
+
+@theme {
+  --color-ink: #20283e;
+  --color-muted: #596175;
+  --color-accent: #be123c;
+  --color-line: #ecdde2;
+  --font-sans: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+}
+
+@layer base {
+  body {
+    margin: 0;
+    background: #fff9fb;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  a:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 5px;
+    border-radius: 3px;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  ::selection {
+    background: #f8d4df;
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 10;
+    transform: translateY(-200%);
+    padding: 0.75rem 1rem;
+    background: white;
+    color: var(--color-ink);
+  }
+
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+}

@@ -4,8 +4,8 @@ Last updated: 2026-11-28 (Europe/Paris).
 
 ## Current state
 
-- Phase: Stage 1 architecture consolidation complete; Stage 2 scaffold is next.
-  No application code exists yet.
+- Phase: Stages 1 and 2 complete; Stage 3 domain contracts and composition is next.
+  The landing page and environment validation run; social features remain planned.
 - Active checkout: primary repository, `D:/Codebase/MiniNet`, branch `main`.
 - Workflow exception: the user requested remaining on `main` for now, without
   creating or switching to another worktree. Normal Gitflow rules remain in
@@ -19,6 +19,12 @@ Last updated: 2026-11-28 (Europe/Paris).
 - Original assignment and course PDFs: [reference index](references/README.md),
   versioned in `docs/references/` for consultation when requirements are unclear.
 - Delivery sequence and acceptance gates: [implementation plan](IMPLEMENTATION_PLAN.md).
+- Developer setup and actual commands: [root README](../README.md). PostgreSQL
+  runs through `compose.dev.yaml`; full app/database packaging remains Stage 6.
+- Stage 1 was committed and pushed as `68db299` on `main`. The user has authorized
+  publication of Stage 2; the accompanying commit contains its scaffold and
+  verification record. Git history and the remote branch record publication state.
+  No later-stage implementation is claimed.
 - Publication of this documentation baseline is authorized by the user. Git history
   and the remote branch record the resulting commit and publication state.
 
@@ -27,7 +33,7 @@ Last updated: 2026-11-28 (Europe/Paris).
 | Stage | Status | Completed evidence | Remaining work |
 |---|---|---|---|
 | 1 - Architecture | Complete | Corrected architecture/diagrams; standalone ACME; dedicated planned traceability; aligned MiniNet skill; source/BNF review and passing structural checks | No Stage 1 gate work remains; actual ACME parser validation and Mermaid visual rendering remain explicit limitations |
-| 2 - Scaffold | Pending | None | Next.js scaffold, development tooling, runtime/version configuration, README, local DB service |
+| 2 - Scaffold | Complete | Runnable Next.js/React/Tailwind landing; strict TS; pinned dependencies/lockfile; lint/format/Vitest; server env validation; healthy local PostgreSQL; setup README; passing checks | No Stage 2 gate work remains; full application packaging is Stage 6 |
 | 3 - Contracts | Pending | Design-level contracts only | Implement domain types, interfaces, composition root, boundary checks |
 | 4 - Storage | Pending | Design only | Prisma schema, migrations, repositories, transactions, isolated integration tests, seed |
 | 5 - Authentication | Pending | Design only | Registration/login/logout, sessions, protected page, behavior tests |
@@ -39,10 +45,10 @@ Last updated: 2026-11-28 (Europe/Paris).
 
 ## Next concrete actions
 
-1. Review the completed Stage 1 documentation and its explicit validation limits.
-2. When implementation is requested, begin Stage 2: scaffold minimal Next.js with
-   strict TypeScript, pinned compatible versions, pnpm, tooling, developer database
-   service, and setup README. Do not implement later business features prematurely.
+1. Review the Stage 2 foundation and documented setup/verification evidence.
+2. Continue with Stage 3 when requested: framework-independent domain contracts,
+   required/provided ports, component composition, and enforced import boundaries.
+   Do not implement database repositories or social features prematurely.
 3. Preserve the current `main` checkout exception until the user changes it.
 4. Replace planned code/test references with actual evidence as subsequent stages
    are implemented; run a compatible ACME parser if tooling later becomes available.
@@ -53,8 +59,15 @@ Last updated: 2026-11-28 (Europe/Paris).
   structural cross-document checks, but was not validated by an ACME parser.
   No configured parser or command named acme/acmecheck/AcmeStudio was found.
   Mermaid diagram sources were structurally checked, not visually rendered.
-- No package manifest, runnable app, database migrations, containers, or automated
-  application tests exist. Application/build/Docker checks have not been run.
+- The app currently contains only a landing page and environment configuration.
+  Database migrations, Prisma repositories, business interfaces/services,
+  authentication, social HTTP routes, and requirement/browser test suites do not
+  exist yet. Vitest covers configuration only; manual Playwright checks cover the
+  landing page. Database container health/connection is verified, not domain storage.
+- The pinned Node recommendation is 22.23.5; local checks used the available
+  compatible Node 22.13.0. Other operating systems have not been tested.
+- Full `docker compose up --build` application reproduction is not available until
+  Stage 6. Current `pnpm db:up` starts only the developer database.
 - An earlier worktree exists at `worktrees/feature-architecture-documentation` on
   `feature/architecture-documentation`. Its architecture document was copied into
   the primary checkout; the branch has not been merged and should not be treated
@@ -153,6 +166,65 @@ Last updated: 2026-11-28 (Europe/Paris).
 - Stage 1 gate met: representations agree and each requirement has ownership,
   interfaces/dependencies, and planned evidence. Synchronized this record and the
   implementation plan. Next concrete action: Stage 2 scaffold when requested.
+
+### 2026-11-28 - Stage 1 publication and Stage 2 application foundation
+
+- Agent / branch / worktree: primary agent; `main`; primary checkout, retaining
+  the user's explicit exception. Stage 1 committed/pushed as `68db299` before
+  starting Stage 2. Stage 2 has not been committed or pushed in this session.
+- Completed: hand-written Next.js App Router scaffold preserving the existing
+  repository; landing page/layout/local SVG icon and Tailwind styling; strict TS
+  and `@/*` alias; pinned package versions, pnpm manifest, and lockfile; ESLint,
+  Prettier, Vitest; server-only Zod environment validation at server initialization.
+- Configuration paths: `package.json`, `pnpm-lock.yaml`, `.nvmrc`, `.npmrc`,
+  `tsconfig.json`, `next.config.ts`, `instrumentation.ts`, `eslint.config.mjs`,
+  `postcss.config.mjs`, `vitest.config.mts`, Prettier/ignore files, and `.env.example`.
+  Config implementation is under `src/infrastructure/config/`; nine meaningful
+  environment tests are in `tests/unit/env.test.ts`.
+- Added `compose.dev.yaml` with PostgreSQL 17.12 Alpine pinned by digest, localhost
+  port binding, named persistence volume, and readiness checks. Added developer
+  commands and root README covering setup, checks, shutdown, isolated worktrees,
+  destructive reset, and the distinction from Stage 6 full-stack reproduction.
+- Actual installed versions: Next.js 16.4.6, React/React DOM 19.3.1, TypeScript
+  5.9.3, Tailwind/PostCSS plugin 4.3.5, Zod 4.6.7, Vitest 5.1.2, ESLint 9.39.5,
+  Prettier 3.10.1, pnpm 12.15.0; local runtime Node 22.13.0. `.nvmrc` recommends
+  Node 22.23.5 from the Node 22 LTS release listing. TypeScript 5.9 and ESLint 9
+  were selected for the installed Next.js lint plugins' declared compatibility.
+- Checks passed: `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`
+  (Next type generation then tsc), `pnpm format:check`, `pnpm test` (9/9), and
+  `pnpm build`. Development and production starts served HTTP 200; missing route
+  returned HTTP 404. A separate production startup rejected an invalid DATABASE_URL
+  with a sanitized error. Initial tests exposed a throwing URL refinement, fixed
+  before the final pass; Next link/PostCSS lint issues were also corrected.
+- Database checks passed: `pnpm db:up`, Compose config validation, healthy service
+  status, and `psql` selecting current database/user/version. Docker Desktop was
+  initially stopped; started it using `docker desktop start`. No existing database
+  was reset or deleted.
+- Browser evidence: Playwright CLI inspected the production page at 1440x1000 and
+  375x812, checked no horizontal overflow, one main heading, keyboard skip-link
+  focus and activation moving focus to MAIN, working About anchor, and no console errors/warnings after adding the
+  local icon. Screenshots are local ignored artifacts under `output/playwright/`.
+- Next.js development attempted to append managed instructions to `AGENTS.md`;
+  set `agentRules: false` and verified its managed block was removed while the
+  reviewed instructions stayed unchanged. Worktrees and generated output are
+  excluded from TS, ESLint, Prettier, Tailwind discovery, Git, and Docker context.
+- Remaining: Stage 3 contracts/composition/import boundaries; Stage 4 persistence;
+  Stage 5+ social functionality. No empty business components or false feature
+  implementations were added. Actual ACME parser and architecture Mermaid visual
+  validation remain unperformed as previously documented.
+- Local services left available for review: production preview at
+  `http://127.0.0.1:3000` and the healthy developer PostgreSQL container. The
+  temporary development server on port 3001 and Playwright browser were closed.
+- Next concrete action: Stage 3. Keep this record and the plan synchronized.
+
+### 2026-11-28 - Publish Stage 2
+
+- Active branch/worktree: `main`, primary checkout, under the user's exception.
+- User authorized committing and pushing the completed Stage 2 scaffold.
+- Reviewed the staged scope, ran `git diff --cached --check`, fetched the remote,
+  and confirmed the local/remote base had not diverged. The Stage 2 checks above
+  remain the implementation evidence; no code changes were made for publication.
+- Next concrete action: Stage 3 domain contracts, composition, and import boundaries.
 
 ## Handover entry template
 

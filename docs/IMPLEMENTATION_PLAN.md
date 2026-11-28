@@ -1,7 +1,7 @@
 # MiniNet implementation plan
 
-Status: Stage 1 architecture consolidation completed. No application implementation
-has started; Stage 2 is next. Evidence and limitations are recorded in
+Status: Stages 1 and 2 completed. The application foundation runs; business
+components/features are not implemented. Stage 3 is next. Evidence is recorded in
 [architecture/validation.md](architecture/validation.md) and [PROGRESS.md](PROGRESS.md).
 
 Architecture reference: [corrected C&C architecture](architecture/README.md).
@@ -38,7 +38,7 @@ explicitly document the remaining gap before building dependent work.
 | Stage | Outcome | Depends on | Status |
 |---|---|---|---|
 | 1 | Consistent architectural contracts and deliverables | Existing report and agreed corrections | Complete |
-| 2 | Minimal application and development tooling | 1 | Pending |
+| 2 | Minimal application and development tooling | 1 | Complete |
 | 3 | Domain ports, component wiring, boundary enforcement | 2 | Pending |
 | 4 | Migrated database and working Storage | 3 | Pending |
 | 5 | Complete authentication vertical slice | 4 | Pending |
@@ -88,6 +88,15 @@ Deliverables:
 
 Completion gate: the minimal app starts, lints, type-checks, and builds. Record
 exact commands and results. Do not add placeholder feature modules to inflate scope.
+
+Completed: Next.js/React/Tailwind landing page; strict TypeScript; pinned pnpm and
+dependency lockfile; lint/format/Vitest setup; server-only environment validation;
+local PostgreSQL Compose service; ignore configuration; and setup README. Lint,
+type-check, formatting, nine configuration tests, production build, development/
+production HTTP checks, responsive/keyboard browser checks, database health/SQL
+connection, and invalid-environment startup rejection passed. See the Stage 2
+handover in [PROGRESS.md](PROGRESS.md). Full application Docker packaging remains
+Stage 6, and persistence/business behavior remains unimplemented.
 
 ## Stage 3 - Define domain contracts and component composition
 
@@ -238,4 +247,4 @@ reproduce the demo from the written instructions.
   architecture and traceability in the same change.
 - Do not add a second backend framework, microservices, brokers, realtime features,
   upload storage, or recommendations without a separately agreed scope change.
-- The next implementation step is Stage 2; this document itself authorizes no coding.
+- The next implementation step is Stage 3; this document itself authorizes no coding.
