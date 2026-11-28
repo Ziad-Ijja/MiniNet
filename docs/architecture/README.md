@@ -347,6 +347,7 @@ conversation denial. Run lint, type-checking, boundary checks, tests, a producti
 build, and a clean Docker startup before declaring the prototype complete.
 
 Source material: the supplied `Oussalah_cours.pdf` project report (especially
-sections 2, 3, and 4), the assignment `Projet ASA 2026- MiniNet.pdf`, and the reviewed
+sections 2, 3, and 4), the [original assignment brief](../references/Projet%20ASA%202026-%20MiniNet.pdf),
+the [course material](../references/ASA-2.pdf), and the reviewed
 `MiniNet-SKILL.md`. Corrections and reproduction decisions come from the team's
 subsequent review. Repository-wide hard rules are recorded in `AGENTS.md`.

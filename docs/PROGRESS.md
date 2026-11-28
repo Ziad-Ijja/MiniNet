@@ -12,6 +12,8 @@ Last updated: 2026-11-28 (Europe/Paris).
 - Agreed stack: Next.js App Router, React, strict TypeScript, PostgreSQL, Prisma,
   opaque server-side sessions, Vitest, Playwright, and Docker Compose.
 - Architecture baseline: [corrected architecture](architecture/README.md).
+- Original assignment and course PDFs: [reference index](references/README.md),
+  versioned in `docs/references/` for consultation when requirements are unclear.
 - Delivery sequence and acceptance gates: [implementation plan](IMPLEMENTATION_PLAN.md).
 - Publication of this documentation baseline is authorized by the user. Git history
   and the remote branch record the resulting commit and publication state.
@@ -95,6 +97,19 @@ Last updated: 2026-11-28 (Europe/Paris).
 - Next concrete action: complete the remaining Stage 1 architecture deliverables.
   Report the actual commit/push outcome in the session handover; Git history is the
   source of truth for the resulting revision.
+
+### 2026-11-28 - Version original course and assignment PDFs
+
+- Active branch/worktree: `main`, primary checkout, as explicitly requested.
+- Added unchanged `ASA-2.pdf` and `Projet ASA 2026- MiniNet.pdf` under
+  `docs/references/`, with a reference index and links from the architecture.
+- Updated `AGENTS.md` to require consultation of original pages when uncertain,
+  distinguish requirements from examples/team decisions, inspect scanned pages
+  where extraction is incomplete, and record consequential interpretations.
+- Verification: compare SHA-256 hashes with the originals; verify PDF signatures,
+  documentation links, Git ignore/tracking behavior, and whitespace. No application
+  tests apply; this change does not alter the architecture or implement features.
+- Remaining: Stage 1 ACME/traceability/skill alignment; all application stages.
 
 ## Handover entry template
 
