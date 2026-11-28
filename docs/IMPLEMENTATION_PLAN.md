@@ -1,7 +1,8 @@
 # MiniNet implementation plan
 
-Status: Stages 1 and 2 completed. The application foundation runs; business
-components/features are not implemented. Stage 3 is next. Evidence is recorded in
+Status: Stages 1-3 completed. The application foundation, typed contracts,
+composition wiring, and boundary checks run; business services/features are not
+implemented. Stage 4 is next. Evidence is recorded in
 [architecture/validation.md](architecture/validation.md) and [PROGRESS.md](PROGRESS.md).
 
 Architecture reference: [corrected C&C architecture](architecture/README.md).
@@ -39,7 +40,7 @@ explicitly document the remaining gap before building dependent work.
 |---|---|---|---|
 | 1 | Consistent architectural contracts and deliverables | Existing report and agreed corrections | Complete |
 | 2 | Minimal application and development tooling | 1 | Complete |
-| 3 | Domain ports, component wiring, boundary enforcement | 2 | Pending |
+| 3 | Domain ports, component wiring, boundary enforcement | 2 | Complete |
 | 4 | Migrated database and working Storage | 3 | Pending |
 | 5 | Complete authentication vertical slice | 4 | Pending |
 | 6 | Reproducible containerized application | 5 | Pending |
@@ -116,6 +117,15 @@ Deliverables:
 
 Completion gate: contracts type-check and boundary enforcement works; component
 tests can supply fake required ports without importing framework/database code.
+
+Completed: shared public/internal domain types, service/repository ports, domain
+errors, safe DTO mappers, HTTP/facade context and identity contracts, pagination
+limits, and `composeApplication(storage, factories)` without default business stubs.
+`pnpm check:boundaries` uses the TypeScript AST/resolver with negative import-graph
+fixtures. Lint, type-check, formatting, 58 tests, boundary checks, and production
+build passed. See [contracts.md](architecture/contracts.md) and the progress log.
+Database transactions, runtime identity/authorization, cursor query semantics, and
+all social behavior remain later-stage work.
 
 ## Stage 4 - Implement Storage and relational persistence
 
@@ -247,4 +257,4 @@ reproduce the demo from the written instructions.
   architecture and traceability in the same change.
 - Do not add a second backend framework, microservices, brokers, realtime features,
   upload storage, or recommendations without a separately agreed scope change.
-- The next implementation step is Stage 3; this document itself authorizes no coding.
+- The next implementation step is Stage 4; this document itself authorizes no coding.

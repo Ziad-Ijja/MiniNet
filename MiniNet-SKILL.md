@@ -1,6 +1,6 @@
 ---
 name: mininet-codebase
-version: 1.1.0
+version: 1.2.0
 description: Instructions for an AI coding agent to design, implement, test, and document the MiniNet component-and-connector social-network prototype.
 language: en
 ---
@@ -642,6 +642,13 @@ const applicationApi = new ApplicationAPI({
 
 This wiring is the runtime realization of the C&C attachments. Avoid importing singleton implementations directly from business modules. Dependency injection should make unit tests able to supply fakes for required ports.
 
+Stage 3 implements the actual factory-based `composeApplication(storage, factories)`
+in `src/infrastructure/composition/container.ts`, with narrow storage slices and a
+projected FriendLookup. The class example above is conceptual future wiring, not
+existing business implementations. See `docs/architecture/contracts.md` for the
+implemented interfaces, internal SessionGrant/cookie-adapter boundary, safe DTOs,
+and explicit transaction/cursor guarantees awaiting persistence implementation.
+
 ### 5.4 Port separation is mandatory
 
 - `PostManager` receives only the `FriendLookup` interface, not the whole `FriendManager` implementation.
@@ -1021,6 +1028,13 @@ Add at least one automated or documented check that:
 - HTTP route handlers delegate through `ApplicationAPI`.
 
 This can be implemented with ESLint import restrictions, dependency-cruiser, a simple repository check script, or a clearly documented manual audit. Prefer an automated check when it is straightforward.
+
+The repository now provides `pnpm check:boundaries`, using the installed TypeScript
+AST/module resolver and negative fixture tests. Run it with each relevant change.
+It follows aliases, re-exports, literal dynamic imports, require/import types, and
+transitive client dependencies (including type-only internal-contract barrels),
+and rejects uninspected local source dependencies. This is an import policy, not
+proof of actual route delegation or runtime authorization; retain behavioral tests.
 
 ---
 

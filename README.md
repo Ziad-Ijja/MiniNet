@@ -3,8 +3,8 @@
 A university architecture project: a small social network built as a modular
 monolith with explicit components and connectors.
 
-**Current scope:** Stage 1 architecture documentation and Stage 2 application
-foundation. The landing page runs; accounts, posts, friends, and messages are not
+**Current scope:** Stage 1 architecture documentation, Stage 2 application
+foundation, and Stage 3 contracts/composition/boundary checks. The landing page runs; accounts, posts, friends, and messages are not
 implemented yet. See [progress](docs/PROGRESS.md) and the
 [implementation plan](docs/IMPLEMENTATION_PLAN.md) for delivery status.
 
@@ -13,13 +13,16 @@ implemented yet. See [progress](docs/PROGRESS.md) and the
 The six logical server components are ApplicationAPI, UserManager, PostManager,
 FriendManager, MessageService, and Storage. HTTP route adapters and their facade
 belong to ApplicationAPI. Business components use explicit ports, and Prisma will
-be encapsulated by Storage. These business modules are planned for later stages;
-the current scaffold does not contain placeholder implementations.
+be encapsulated by Storage. Their typed contracts, transport helpers, and factory
+wiring exist; actual business implementations are planned for later stages.
+There are no placeholder successful service implementations.
 
 Read the [architecture baseline](docs/architecture/README.md),
 [ACME model](docs/architecture/mininet.acme),
 [traceability matrix](docs/architecture/traceability.md), and
 [original course/assignment references](docs/references/README.md).
+The [Stage 3 contract guide](docs/architecture/contracts.md) explains identity,
+internal session issuance versus public DTOs, repository guarantees, and checker limits.
 Agents must read [AGENTS.md](AGENTS.md) before working.
 
 ## Developer prerequisites
@@ -94,6 +97,7 @@ on an existing volume expecting the database to reinitialize automatically.
 
 ```sh
 pnpm lint
+pnpm check:boundaries
 pnpm typecheck
 pnpm format:check
 pnpm test
@@ -102,8 +106,9 @@ pnpm start
 ```
 
 `typecheck` first generates Next.js route types, so it works on a fresh checkout.
-`test` currently exercises environment validation, not unimplemented social
-features. `pnpm test:watch` starts Vitest in watch mode; `pnpm format` formats
+`test` exercises environment validation, import-boundary negative fixtures,
+composition wiring, DTO/error mapping, and pagination limits, not unimplemented
+social features. `pnpm test:watch` starts Vitest in watch mode; `pnpm format` formats
 code/configuration. Reviewed source documentation is excluded from bulk formatting.
 Build and type generation share `.next` output: run those commands sequentially.
 
@@ -140,11 +145,15 @@ pnpm db:up
 ```text
 app/                           Next.js pages, root layout, and styles
 src/infrastructure/config/     Validated server-only environment access
-tests/unit/                    Environment validation tests
+src/architecture/              Shared domain, internal records, errors, service/repository ports
+src/components/application-api/ Facade/transport contracts and pure mapping helpers
+src/infrastructure/composition/ Typed factory wiring, no default service implementations
+scripts/check-boundaries.mjs   TypeScript AST dependency-policy checker
+tests/unit/                    Configuration, composition, transport, boundary fixtures
 docs/                          Architecture, sources, implementation plan, progress
 compose.dev.yaml               Local PostgreSQL service
 ```
 
-Business contracts/composition begin in Stage 3; database schema and repositories
+Business contracts/composition are implemented; database schema and repositories
 begin in Stage 4. Keep the code and traceability documentation synchronized as
 those layers are implemented.

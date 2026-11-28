@@ -62,9 +62,10 @@ model, not an ACME language parser or an implementation test suite.
   rendered during Stage 1. They remain editable sources; inspect their rendered
   readability before final presentation/report export.
 - At the Stage 1 review, no application code or tests existed. Stage 2 subsequently
-  added the runnable landing page and environment configuration tests. Business
-  interfaces, social routes, database schema, and requirement tests remain planned
-  in [traceability.md](traceability.md).
+  added the runnable landing page and environment configuration tests. Stage 3 adds
+  typed business/repository contracts, transport helpers, composition wiring, and
+  source-boundary checks. Social behavior/routes, database schema, and requirement
+  journeys remain planned in [traceability.md](traceability.md).
 - No npm/pnpm checks, build, Docker startup, runtime security checks, or database
   integration tests apply at this documentation-only stage.
 

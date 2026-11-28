@@ -1,7 +1,7 @@
 # MiniNet: corrected component-and-connector architecture
 
-Status: Stage 1 architecture baseline and Stage 2 application foundation completed.
-Business component implementation has not started. Parser and architecture-diagram
+Status: Stages 1-3 completed: architecture baseline, application foundation, typed
+contracts/composition/boundary checks. Business services are not implemented. Parser and architecture-diagram
 rendering limitations are recorded in [validation.md](validation.md).
 
 This document transcribes the architecture in the MiniNet report supplied as
@@ -90,8 +90,10 @@ server-to-self HTTP calls solely to imitate the logical diagram.
 
 ### Business service contracts
 
-The following operation names are the baseline; full input/output types are to be
-defined before implementation. Actor IDs in protected operations are server-validated.
+The following operation names are the baseline. Stage 3 defines input/output
+contracts in `src/architecture/ports/component-ports.ts`; their implementations and
+runtime identity checks remain later work. Protected service calls receive an
+AuthenticatedActor returned by the future validated-session flow.
 
 | Provided port | Operations |
 |---|---|
@@ -260,9 +262,16 @@ to read it. Removing a friendship does not delete existing private conversations
 
 ## 7. Architecture-to-code mapping
 
-These are proposed locations, not claims of implementation. One composition root
-constructs Storage and the business components, injects narrow required interfaces,
-and gives their service interfaces to ApplicationAPI.
+The following table maps architectural elements to their intended locations.
+One composition root accepts Storage and service factories, injects narrow required
+interfaces, and gives their provided service interfaces to ApplicationAPI.
+
+Stage 3 now implements shared domain/service/repository contracts, the
+ApplicationAPI facade entry contract and transport helpers, and factory-based
+composition at the stated locations. Actual business classes, HTTP social routes,
+Storage/database implementations, and requirement journeys remain planned. See
+[contracts.md](contracts.md) for exact files, identity/DTO separation, atomic
+repository guarantees, import checking, and explicit limitations.
 
 | Architectural element | Target implementation |
 |---|---|

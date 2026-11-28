@@ -1,9 +1,9 @@
 # MiniNet requirement-to-architecture traceability
 
-Status: architecture baseline completed; all application code, routes, operation
-signatures, and tests listed here are **planned, not implemented or executed**.
-The owner components and port/connector paths are design decisions. Update each
-row with real files and evidence as its implementation stage is completed.
+Status: architecture and Stage 3 typed contracts, transport helpers, composition,
+and boundary tests are implemented. Social business behavior, routes, persistence,
+and the requirement journeys below remain **planned, not implemented or executed**.
+Contract evidence does not mark a functional requirement complete.
 
 Sources: [assignment brief](../references/Projet%20ASA%202026-%20MiniNet.pdf), page 1
 for the five functions and page 2 for architecture/code conformance; the reviewed
@@ -38,7 +38,20 @@ trace even when abbreviated in the following tables.
 | EF-04 | Two users exchange persisted private messages; a third user cannot read/write their conversation | MessageService.MessageServices | ApplicationAPI.MessageOperations via MessageCall; MessageService.StorageAccess via RepoMessage; shared session/database paths; no FriendLookup dependency | validateSession, sendMessage, getConversation, getMessages |
 | EF-05 | Find users, add/list/remove immediate mutual friendships; reject self-add and duplicate pairs | FriendManager.FriendServices; UserManager.UserServices for public user search | FriendCall, RepoFriend; UserCall, RepoUser for search; shared session/database paths | validateSession, searchUsers, addFriend, removeFriend, getFriends |
 
-## Planned implementation and test evidence
+## Implemented Stage 3 contract evidence
+
+| Requirements | Actual contract/helper files | Actual checks | What remains unproven |
+|---|---|---|---|
+| EF-01 | `src/architecture/contracts/internal.ts`, `src/architecture/ports/component-ports.ts`, `src/components/application-api/ports.ts` | Typecheck; DTO/error tests in `tests/unit/application-boundary.test.ts`; composition test | Password hashing, session issuance/validation/revocation, browser auth |
+| EF-02, EF-03 | `src/architecture/contracts/domain.ts`, `src/architecture/ports/component-ports.ts`, `src/architecture/ports/storage.port.ts` | Composition test verifies narrow FriendLookup and post storage; DTO/pagination helpers tested | Post/domain validation, friend lookup behavior, DB feed and stable cursor implementation |
+| EF-04 | Message/conversation contracts in the shared domain/ports files, atomic createWithFirstMessage repository signature | Typecheck; composition confirms MessageService has no FriendLookup dependency; safe DTO tests | Real transaction atomicity, conversation uniqueness, membership authorization and messaging |
+| EF-05 | FriendServices/FriendLookup and user-search signatures in component ports; canonical pair repository signature | Typecheck and factory wiring; architecture boundary fixtures | Mutual relationships, self-add/duplicate rejection, user search, UI |
+| All | `src/infrastructure/composition/container.ts`, `scripts/check-boundaries.mjs` | `pnpm check:boundaries`; negative fixtures in `tests/unit/boundaries.test.mjs` and `tests/unit/composition.test.ts` | Actual implementation dependency graph and delegation behavior as modules/routes are introduced |
+
+See [the contract guide](contracts.md) for internal authentication issuance versus
+public wire DTOs and the static checker's deliberate limits.
+
+## Planned behavioral implementation and test evidence
 
 Paths below are targets and deliberately not clickable file links until the files
 exist. HTTP route names and exact test filenames can evolve, provided the matrix
@@ -60,17 +73,20 @@ and architecture are updated together. Every row remains **not implemented**.
   author-only deletion. They must not delay the five required functions.
 - Public user search supports friend/recipient selection; it returns limited safe
   summaries through UserServices, without adding a seventh component.
-- Stage 3 implements framework-independent contracts, composition, and import
-  restrictions; Stage 4 implements Storage/migrations and transaction evidence.
+- Stage 3 implemented framework-independent contracts, composition, and import
+  restrictions; Stage 4 must implement Storage/migrations and transaction evidence.
 - Stage 6 proves clean-container startup and persistence across restart; Stage 10
   consolidates all requirement and architecture-conformance evidence.
-- Add checks that business components do not import Next.js or Prisma, that
-  PostManager receives only FriendLookup, that UI code cannot import server
-  infrastructure, and that routes enter through ApplicationAPI. These checks are
-  planned; no actual source dependency graph exists yet.
-- The topology/attachments and operation annotations are structurally checked
-  during Stage 1. This does not validate code conformance, authorization behavior,
-  executable TypeScript contracts, or ACME parser compatibility.
+- Boundary checks now reject business imports of Next.js or Prisma, client imports
+  of server infrastructure/contracts, private component imports, and direct web
+  entry imports of business/persistence implementations. Composition tests verify
+  PostManager receives only FriendLookup. These mechanisms are implemented in
+  `scripts/check-boundaries.mjs`; actual social route delegation and
+  runtime security are not proven by dependency analysis. Negative fixtures test
+  private import, alias/barrel/dynamic import and transitive client violations.
+- The topology/attachments and operation annotations were structurally checked
+  during Stage 1. Stage 3 adds executable TypeScript contracts and source-boundary
+  checks; neither stage proves runtime authorization or ACME parser compatibility.
 
 ## Maintenance rule
 

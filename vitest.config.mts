@@ -7,7 +7,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["tests/unit/**/*.test.ts"],
+    include: ["tests/unit/**/*.test.{ts,mts,mjs}"],
     exclude: ["worktrees/**", "node_modules/**"],
     clearMocks: true,
   },
