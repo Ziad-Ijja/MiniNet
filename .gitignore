@@ -1,0 +1,29 @@
+# Linked task worktrees live inside the primary checkout.
+/worktrees/
+
+# Dependencies and generated outputs.
+node_modules/
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+
+# Local environment files; commit the example with placeholders.
+.env
+.env.*
+!.env.example
+
+# Local tooling and operating-system files.
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Project instructions and shared tracking documents must stay versioned.
+!/AGENTS.md
+!/docs/IMPLEMENTATION_PLAN.md
+!/docs/PROGRESS.md
