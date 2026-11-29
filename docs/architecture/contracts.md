@@ -2,7 +2,9 @@
 
 Status: Stage 3 established these contracts and checks. Stage 4 implemented
 Storage; Stage 5 adds the real authentication slice described in
-[authentication.md](authentication.md). Social implementations remain planned.
+[authentication.md](authentication.md). Stage 7's FriendRequests facade and
+FriendManager implementation are described in [friends.md](friends.md); post and
+message implementations remain planned.
 
 ## Provided and required ports
 
@@ -50,7 +52,8 @@ type exports. Stored account/session and issuance contracts remain server-only.
 
 Server-rendered protected-page checks enter through `requireIdentity(context)`
 on this facade contract. They do not call UserManager, Storage, or Prisma directly.
-Stage 5 implements this entry for the dynamic `/account` page. It resolves identity
+Stage 5 implements this entry for the dynamic `/account` page; Stage 7 reuses it
+for `/friends`, whose feature reads/mutations use HTTP. It resolves identity
 on every server request and redirects unauthenticated visitors before rendering.
 
 The authentication transport adapter validates incoming JSON/query shapes and delegates

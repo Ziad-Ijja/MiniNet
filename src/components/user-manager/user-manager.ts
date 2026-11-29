@@ -95,6 +95,7 @@ export class UserManager implements UserServices {
   async searchUsers(actor: AuthenticatedActor, query: string) {
     const term = query.trim();
     if (term.length > 80) throw new DomainError("VALIDATION_ERROR");
+    if (!term) return [];
     return (await this.storage.users.searchPublic(term, actor.user.id, 20)).map(
       publicUser,
     );

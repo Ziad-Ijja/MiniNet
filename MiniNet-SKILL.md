@@ -1,6 +1,6 @@
 ---
 name: mininet-codebase
-version: 1.5.0
+version: 1.6.0
 description: Instructions for an AI coding agent to design, implement, test, and document the MiniNet component-and-connector social-network prototype.
 language: en
 ---
@@ -16,9 +16,11 @@ assignment/course PDFs are in `docs/references/`. Team technology choices and
 supporting features below are not additional assignment requirements. All code
 examples and proposed paths are design targets until actually implemented.
 
-Current implementation: Storage and the authentication slice use real adapters.
-`composeAuthentication` assembles only UserManager and AuthenticationRequests;
-never invent successful social-service placeholders to instantiate HttpRequests.
+Current implementation: Storage, authentication and friendship slices use real adapters.
+Runtime `composeFriends` assembles UserManager, FriendManager and FriendRequests;
+`composeAuthentication` remains the auth-only factory helper. Never invent successful
+post/message-service placeholders to instantiate HttpRequests. See
+`docs/architecture/friends.md` for friend/search routes and ownership.
 The dynamic `/account` page enters ApplicationAPI.requireIdentity; `/feed` follows
 in Stage 8. See `docs/architecture/authentication.md`. Business modules may use
 Zod alone as a neutral validator; shared contracts remain dependency free.

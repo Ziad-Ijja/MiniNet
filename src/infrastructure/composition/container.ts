@@ -13,8 +13,32 @@ import type { StoragePort } from "@/architecture/ports/storage.port";
 import type {
   AuthenticationRequests,
   HttpRequests,
+  FriendRequests,
 } from "@/components/application-api/ports";
 import type { UserStorage } from "@/architecture/ports/storage.port";
+import type { FriendStorage } from "@/architecture/ports/storage.port";
+
+export function composeFriends(
+  storage: UserStorage & FriendStorage,
+  factories: {
+    userManager: AuthenticationFactories["userManager"];
+    friendManager: (
+      dependencies: FriendManagerDependencies,
+    ) => FriendManagerPorts;
+    friendApi: (
+      users: UserServices,
+      friends: FriendManagerPorts["friendServices"],
+    ) => FriendRequests;
+  },
+) {
+  const users = factories.userManager({
+    storage: { users: storage.users, sessions: storage.sessions },
+  });
+  const friends = factories.friendManager({
+    storage: { users: storage.users, friendships: storage.friendships },
+  });
+  return factories.friendApi(users, friends.friendServices);
+}
 
 export interface AuthenticationFactories {
   readonly userManager: (dependencies: UserManagerDependencies) => UserServices;

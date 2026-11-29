@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { DomainError } from "@/architecture/errors/domain-error";
 import { readSessionContext } from "@/components/application-api/auth-http";
 import { getAuthenticationRuntime } from "@/infrastructure/composition/auth-runtime";
@@ -31,9 +32,16 @@ export default async function AccountPage() {
         .
       </p>
       <p className="mt-6 mb-8 leading-relaxed text-muted">
-        Your MiniNet account is ready. Sharing, your friend feed, and private
-        conversations are coming in future updates.
+        Your MiniNet account is ready. Find people and manage your friendships.
+        Sharing, your friend feed, and private conversations are coming in
+        future updates.
       </p>
+      <Link
+        href="/friends"
+        className="mb-6 inline-flex min-h-11 items-center rounded-lg bg-accent px-5 py-2 font-semibold text-white"
+      >
+        Manage friends
+      </Link>
       <LogoutButton />
     </AuthShell>
   );

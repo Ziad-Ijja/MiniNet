@@ -23,8 +23,9 @@ through `requireIdentity`; it does not call business or database implementations
   sanitized error handling. `app/api/auth/*/route.ts` only supplies operation and
   composition. Request schemas reject extra caller IDs rather than ignoring them.
 - `src/infrastructure/composition/auth-runtime.ts`: real Storage/UserManager
-  assembly through `composeAuthentication`. No fake social services are needed to
-  instantiate the authentication subset of HttpRequests. Runtime services are
+  assembly, extended in Stage 7 through `composeFriends` to include real
+  FriendManager and FriendRequests. `composeAuthentication` remains available for
+  the auth-only factory subset. No fake social services are needed. Runtime services are
   module scoped; only the development database client/pool can survive HMR.
 - `app/{register,login,account}/page.tsx` and `src/ui/components/`: accessible
   forms, a server-protected identity page, and logout. `/account` is the current

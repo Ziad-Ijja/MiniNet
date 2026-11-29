@@ -252,7 +252,7 @@ try {
     cwd: root,
   });
   console.log(
-    "PASS: seeded login, HTTP security and three Chromium journeys against the production container.",
+    "PASS: seeded login, HTTP security and Chromium journeys against the production container.",
   );
 
   const before = snapshot();

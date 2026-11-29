@@ -2,7 +2,8 @@
 
 Status: architecture/contracts and Stage 4 persistence are implemented. Stage 5
 implements EF-01 with real UserManager, HTTP adapters, and protected rendering;
-verification passed and is recorded in PROGRESS.md. EF-02 through EF-05 remain planned.
+verification passed and is recorded in PROGRESS.md. Stage 7 implements EF-05;
+EF-02 through EF-04 remain planned.
 Stage 6 packages that EF-01 slice in the production Docker application, with
 automatic database initialization. [Deployment details](deployment.md) and
 `scripts/test-compose.mjs` connect reproducible startup to actual Chromium
@@ -77,7 +78,7 @@ EF-01 through EF-05 journeys; see [storage.md](storage.md).
 ## Behavioral implementation and test evidence
 
 Paths below are targets and deliberately not clickable file links until the files
-exist. EF-01 uses the actual paths below; social paths remain proposed. HTTP route
+exist. EF-01 and EF-05 use actual paths below; post/feed/message paths remain proposed. HTTP route
 names and test filenames can evolve if this matrix is updated with them.
 
 | ID / delivery stage | Planned UI / HTTP entry | Planned code locations | Planned verification locations and behavior | State |
@@ -86,7 +87,7 @@ names and test filenames can evolve if this matrix is updated with them.
 | EF-02 / Stage 8 | Post composer on `/feed`; `POST /api/posts` | `app/api/posts/route.ts`; `src/components/application-api/`; `src/components/post-manager/`; `src/components/storage/` | `tests/unit/post-manager.test.ts`: three valid kinds, invalid combinations, actor identity; `tests/integration/posts.test.ts`: author/content persistence; `tests/e2e/posts-feed.spec.ts`: publish all kinds | Planned; not implemented; no tests run |
 | EF-03 / Stage 8 | `/feed`; `GET /api/feed` | `app/api/feed/route.ts`; `src/components/post-manager/`; `src/components/friend-manager/`; `src/components/storage/` | `tests/unit/post-manager.test.ts`: narrow FriendLookup and author restriction; `tests/integration/feed.test.ts`: stable pagination, unrelated-user exclusion, friendship removal; `tests/e2e/posts-feed.spec.ts`: friend sees post | Planned; not implemented; no tests run |
 | EF-04 / Stage 9 | `/messages`, conversation view; `/api/conversations/with/:otherUserId`, `/api/conversations/with/:otherUserId/messages`, `/api/conversations/:conversationId/messages` | `app/api/conversations/**/route.ts`; `src/components/application-api/`; `src/components/message-service/`; `src/components/storage/` | `tests/unit/message-service.test.ts`: membership; `tests/integration/messages.test.ts`: one canonical conversation, atomic first message, stable history; `tests/e2e/messages.spec.ts`: two-account exchange and third-user denial | Planned; not implemented; no tests run |
-| EF-05 / Stage 7 | `/friends`; `/api/users/search`, `/api/friends`, `/api/friends/:friendId` | `app/api/users/search/route.ts`; `app/api/friends/**`; `src/components/user-manager/`; `src/components/friend-manager/`; `src/components/storage/` | `tests/unit/friend-manager.test.ts`: self-add, mutuality, removal; `tests/integration/friends.test.ts`: uniqueness and concurrent duplicate handling; `tests/e2e/friends.spec.ts`: add/remove reflected on both accounts | Planned; not implemented; no tests run |
+| EF-05 / Stage 7 | Protected `/friends`; `GET /api/users/search?q=...`; `GET/POST/DELETE /api/friends` with strict mutation `{ friendId }` | `app/api/users/search/route.ts`; `app/api/friends/route.ts`; `src/components/application-api/{friend-api,friend-http}.ts`; `src/components/friend-manager/friend-manager.ts`; `src/components/user-manager/user-manager.ts`; `src/infrastructure/composition/{container,auth-runtime}.ts`; `src/ui/components/friends-panel.tsx`; real Storage | `tests/unit/friends.test.ts`: validation, lookup, public mapping, HTTP/identity; `tests/integration/friends.test.ts`: canonical concurrency, mutuality, unrelated pairs, bounded public search and caller/revocation denial; `tests/e2e/friends.spec.ts`: two accounts add/remove, forged caller/origin denial and mobile layout | Complete; 128 unit / 21 integration / 4 browser tests, production build and Docker recreation/session checks pass; see PROGRESS.md |
 
 ## Supporting operations and cross-cutting evidence
 

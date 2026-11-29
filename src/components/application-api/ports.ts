@@ -32,15 +32,18 @@ export interface AuthenticationRequests {
   ): Promise<readonly PublicUserDto[]>;
 }
 
-export interface HttpRequests extends AuthenticationRequests {
+export interface FriendRequests extends AuthenticationRequests {
+  addFriend(context: RequestContext, input: unknown): Promise<void>;
+  removeFriend(context: RequestContext, input: unknown): Promise<void>;
+  getFriends(context: RequestContext): Promise<readonly PublicUserDto[]>;
+}
+
+export interface HttpRequests extends FriendRequests {
   createPost(context: RequestContext, input: unknown): Promise<PostDto>;
   getFeed(
     context: RequestContext,
     page: PageRequest,
   ): Promise<PageDto<PostDto>>;
-  addFriend(context: RequestContext, friendId: string): Promise<void>;
-  removeFriend(context: RequestContext, friendId: string): Promise<void>;
-  getFriends(context: RequestContext): Promise<readonly PublicUserDto[]>;
   sendMessage(
     context: RequestContext,
     recipientId: string,

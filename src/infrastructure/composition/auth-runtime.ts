@@ -1,12 +1,13 @@
 import "server-only";
 
-import { createAuthenticationApi } from "@/components/application-api/authentication-api";
+import { createFriendApi } from "@/components/application-api/friend-api";
+import { FriendManager } from "@/components/friend-manager/friend-manager";
 import { UserManager } from "@/components/user-manager/user-manager";
 import { PrismaStorage } from "@/components/storage/prisma-storage";
 import { createDatabaseClient } from "@/infrastructure/database/prisma-client";
 import { getServerEnvironment } from "@/infrastructure/config/server-env";
 import { createUserSecurity } from "@/infrastructure/security/user-security";
-import { composeAuthentication } from "./container";
+import { composeFriends } from "./container";
 
 const poolScope = globalThis as typeof globalThis & {
   mininetAuthDatabase?: {
@@ -29,9 +30,16 @@ function constructRuntime() {
   } else client = createDatabaseClient(env.DATABASE_URL);
   const security = createUserSecurity();
   return {
-    api: composeAuthentication(new PrismaStorage(client), {
+    api: composeFriends(new PrismaStorage(client), {
       userManager: ({ storage }) => new UserManager(storage, security),
-      authenticationApi: createAuthenticationApi,
+      friendManager: ({ storage }) => {
+        const manager = new FriendManager(storage);
+        return {
+          friendServices: manager,
+          friendLookup: { getFriendIds: (id) => manager.getFriendIds(id) },
+        };
+      },
+      friendApi: createFriendApi,
     }),
     origin: env.APP_ORIGIN,
     secureCookies: process.env.NODE_ENV === "production",

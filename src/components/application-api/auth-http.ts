@@ -52,7 +52,7 @@ function clearSession(response: NextResponse, runtime: AuthenticationRuntime) {
 
 // Bounded UTF-8 input; reject unsupported media types and oversized bodies before
 // parsing. Errors contain no input or credentials.
-async function jsonBody(request: Request) {
+export async function jsonBody(request: Request) {
   if (
     request.headers
       .get("content-type")

@@ -92,7 +92,7 @@ project name and free localhost port; it uses the actual default Compose file an
 literal `docker compose up --build` command.
 
 It checks healthy production services and successful initialization, demo login,
-guest/origin denial and cookie flags, and all three existing Chromium journeys
+guest/origin denial and cookie flags, and all current Chromium journeys (four after Stage 7)
 against the container. It compares row counts and a user-ID fingerprint after
 repeated initialization, then performs `down` without deleting the volume and
 starts again. New container IDs prove actual recreation; the same session remains

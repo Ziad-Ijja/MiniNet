@@ -1,8 +1,10 @@
 # MiniNet: corrected component-and-connector architecture
 
-Status: Stages 1-6 completed, including the verified authentication vertical slice
+Status: Stages 1-7 completed, including verified authentication and friend vertical slices
 and production Docker reproduction. UserManager, the authentication facade/HTTP routes, and the
-protected `/account` page use real Storage. Social components remain planned.
+protected `/account` page use real Storage. Stage 7 adds FriendManager and
+authenticated search/friend routes, documented in [friends.md](friends.md).
+PostManager and MessageService remain planned.
 See [authentication.md](authentication.md) for paths and connector mapping. Parser and architecture-diagram
 rendering limitations are recorded in [validation.md](validation.md).
 

@@ -4,8 +4,9 @@ A university architecture project: a small social network built as a modular
 monolith with explicit components and connectors.
 
 **Current scope:** architecture, application foundation, PostgreSQL Storage, and
-registration/login/session/logout with a protected account page, packaged with
-PostgreSQL for a local Docker demonstration. Social features follow in later stages.
+registration/login/session/logout with a protected account page and mutual friend
+management, packaged with
+PostgreSQL for a local Docker demonstration. Posts/feed and messaging follow in later stages.
 See [progress](docs/PROGRESS.md) and the
 [implementation plan](docs/IMPLEMENTATION_PLAN.md) for delivery status.
 
@@ -50,7 +51,9 @@ Two services remain running: `app` and `db`; `initialize` exits successfully.
 Sign in at `/login` using **alice@mininet.example.test**,
 **bob@mininet.example.test**, or **carol@mininet.example.test**, all with password
 **MiniNet-demo-2026!**. These are public local demonstration accounts. You can also
-register a new account. Friends, feed, and messaging screens follow in later stages.
+register a new account. From your account, open **Manage friends** to search by name
+or username and add/remove mutual friendships. Use **Refresh friends** or reload to
+see changes made in another account. Feed and messaging follow in later stages.
 
 Ctrl+C stops the attached services. To start again, use the same startup command.
 For background execution, status, logs, and shutdown while preserving data:
@@ -263,18 +266,19 @@ pnpm db:seed
 app/                           Next.js pages, root layout, and styles
 src/infrastructure/config/     Validated server-only environment access
 src/architecture/              Shared domain, internal records, errors, service/repository ports
-src/components/application-api/ Authentication facade/HTTP adapters, contracts and mapping
+src/components/application-api/ Authentication/friend facades and HTTP adapters, contracts and mapping
+src/components/friend-manager/ Mutual friend operations and narrow FriendLookup
 src/components/user-manager/   Accounts, passwords, sessions and safe user lookup
 src/ui/                       Browser forms and reusable presentation
-src/infrastructure/composition/ Typed full/auth-only factory wiring and real auth assembly
+src/infrastructure/composition/ Typed full/partial factory wiring and real auth/friend assembly
 src/infrastructure/security/  Injected Argon2id/token/clock helpers
 src/components/storage/        PrismaStorage repositories and scoped keyset cursors
 src/infrastructure/database/   Server-only Prisma PostgreSQL adapter
 prisma/                        Schema, committed migrations, repeatable demo seed
 scripts/check-boundaries.mjs   TypeScript AST dependency-policy checker
 tests/unit/                    Configuration, composition, transport, boundary fixtures
-tests/integration/             Real PostgreSQL repository and authentication verification
-tests/e2e/                     Isolated production Chromium authentication journeys
+tests/integration/             Real PostgreSQL repository, authentication and friend verification
+tests/e2e/                     Isolated production Chromium authentication/friend journeys
 docs/                          Architecture, sources, implementation plan, progress
 compose.dev.yaml               Local PostgreSQL service
 compose.test.yaml              Runner-owned disposable integration database
@@ -282,6 +286,6 @@ compose.yaml                   Production demonstration app/database/initializat
 Dockerfile                     Pinned multistage web and initialization images
 ```
 
-Business contracts/composition, Storage, UserManager, and authentication are
-implemented; other social components follow the staged plan.
+Business contracts/composition, Storage, UserManager, authentication and FriendManager
+are implemented; posts/feed and messaging follow the staged plan.
 Keep code and traceability documentation synchronized as those layers are added.

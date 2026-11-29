@@ -112,3 +112,32 @@ prototype. Later implementation evidence is recorded in `docs/PROGRESS.md`.
   Fresh source snapshots and normal Docker image/build caches remain available;
   they are not tracked deliverables. ARM/native Linux/macOS-host execution was
   not tested. ACME parser and architecture-diagram limitations above remain.
+
+## Stage 7 friend management verification (2026-11-29)
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm check:boundaries`
+  (43 source files), `pnpm test` (128/128), and local `pnpm build` passed.
+- `pnpm test:integration` passed 21 tests in the runner's fresh owned PostgreSQL
+  database: 11 existing Storage, four authentication and six friend tests. Tests
+  cover concurrent reversed adds resolving one pair, mutual/idempotent removal,
+  unrelated-pair isolation, invalid/missing/self targets, strict caller input,
+  revoked/guest denial, public-only search and a real 22-match query limited to
+  the first 20. Actual database restart retained 52 users and domain counts.
+- `pnpm test:compose` passed on production Linux amd64 containers. The four
+  Chromium journeys include all existing auth tests plus two independent browser
+  accounts proving add/remove in both directions, fresh friend reads, forged
+  caller/self/cross-origin denial, public DTOs, empty search and 375px no-overflow.
+  Desktop/mobile friends screenshots were inspected. Normal local production
+  build remains supported.
+- Fresh-source/empty-volume startup, real migration/seed/native hashing, repeated
+  initialization and new-container data/session persistence/revocation all passed.
+  Test tooling now describes all Chromium journeys without a fixed count in its
+  console message. No developer database was reset; both isolated projects and
+  their owned volumes/networks were removed. Image caches/ignored evidence remain.
+- Ignored evidence: `output/stage7-integration.log` ends
+  `FINAL_INTEGRATION_EXIT_CODE=0`; `output/stage7-compose-acceptance.log` ends
+  `FINAL_COMPOSE_EXIT_CODE=0`. Full Docker log uses project
+  `mininet-compose-test-2046a4c7a1874f268331d0a8dcdd507c`.
+- No new schema/migration, architecture ports/connectors or dependency versions
+  were introduced. ACME/diagram and non-amd64/non-Windows-host limitations remain.
+  Posts/feed and messaging are not implemented by this stage.

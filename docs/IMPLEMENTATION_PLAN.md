@@ -1,8 +1,9 @@
 # MiniNet implementation plan
 
-Status: Stages 1-6 completed. The foundation, typed contracts/composition, import
+Status: Stages 1-7 completed. The foundation, typed contracts/composition, import
 boundaries, PostgreSQL Storage, authentication vertical slice, and Docker
-reproduction run. Stage 7 friend management is next; social services remain planned. Evidence is recorded in
+reproduction and mutual friend management run. Stage 8 publications/friend feed is
+next; messaging remains planned. Evidence is recorded in
 [architecture/validation.md](architecture/validation.md) and [PROGRESS.md](PROGRESS.md).
 
 Architecture reference: [corrected C&C architecture](architecture/README.md).
@@ -44,7 +45,7 @@ explicitly document the remaining gap before building dependent work.
 | 4 | Migrated database and working Storage | 3 | Complete |
 | 5 | Complete authentication vertical slice | 4 | Complete |
 | 6 | Reproducible containerized application | 5 | Complete |
-| 7 | Complete mutual friend management | 5, 6 | Pending |
+| 7 | Complete mutual friend management | 5, 6 | Complete |
 | 8 | Publications and friends' feed | 7 | Pending |
 | 9 | Private messaging | 5, 6; follows 8 for delivery order | Pending |
 | 10 | Submission verification, report, and demonstration | 1-9 | Pending |
@@ -204,6 +205,14 @@ Completion gate: adding a friend appears on both accounts; removing the friend
 removes the relationship from both accounts. Actors cannot modify another user's
 friend list by submitting a different caller ID.
 
+Stage 7 evidence (2026-11-29): real FriendManager/partial composition, protected
+friends page and strict search/friend HTTP adapters; 128 unit tests, 21 isolated
+PostgreSQL tests and four production-container Chromium journeys passed. These
+include canonical concurrent pairs, mutual add/remove, unrelated-pair isolation,
+search privacy/limit, forged caller denial, fresh-volume startup and retained
+data/session after container recreation. See [friends guide](architecture/friends.md)
+and the progress record for exact commands and limitations.
+
 ## Stage 8 - Deliver publications and the friend feed (EF-02, EF-03)
 
 Deliverables:
@@ -271,4 +280,4 @@ reproduce the demo from the written instructions.
   architecture and traceability in the same change.
 - Do not add a second backend framework, microservices, brokers, realtime features,
   upload storage, or recommendations without a separately agreed scope change.
-- The next implementation step is Stage 5; this document itself authorizes no coding.
+- The next implementation step is Stage 8; this document itself authorizes no coding.
