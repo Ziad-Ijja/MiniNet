@@ -1,6 +1,6 @@
 ---
 name: mininet-codebase
-version: 1.2.0
+version: 1.3.0
 description: Instructions for an AI coding agent to design, implement, test, and document the MiniNet component-and-connector social-network prototype.
 language: en
 ---
@@ -381,6 +381,14 @@ Use this stack unless an existing repository already has a coherent, working equ
 
 ### Version policy
 
+Stage 4 uses supported Prisma CLI/client/pg adapter **7.10.1**, pg **8.23.1**,
+and `@node-rs/argon2` **2.2.2** for demo seed hashing. Use Prisma's versioned v7
+documentation for this installed API; current generic documentation may describe
+Prisma 8's different API. `prisma.config.ts` loads `.env` before generation;
+copy `.env.example` before a clean install/generate. The supported client-js
+generator outputs into ignored node_modules; do not commit generated code.
+See `docs/architecture/storage.md` for actual commands and guarantees.
+
 - Use mutually compatible stable releases at the time the repository is scaffolded.
 - Pin dependency versions through `package.json` and commit `pnpm-lock.yaml`.
 - Do not put unbounded `latest` dependency ranges in the final manifest.
@@ -741,6 +749,14 @@ Suggested fields:
 Add an index on `(conversationId, createdAt, id)`. Before persistence, verify that `senderId` is one of the conversation participants.
 
 ### 6.7 Transactions and consistency
+
+These repository guarantees are implemented in Stage 4, including native
+parameterized ON CONFLICT pair writes, an atomic conversation/message transaction,
+canonical UUID checks and immutable conversation pairs, scoped stable keyset
+cursors, and safe domain error mapping. `pnpm test:integration` provisions its own
+random Compose project/database, runs migrations and seed twice, tests repositories,
+verifies actual database restart persistence, and cleans only its verified target.
+Never point integration cleanup at the developer database or volume.
 
 - Use a transaction for creating a conversation and its first message when needed.
 - Use a transaction or atomic unique insert for friendship creation to handle concurrent duplicate requests safely.

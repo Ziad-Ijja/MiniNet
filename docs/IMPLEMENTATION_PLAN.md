@@ -1,8 +1,8 @@
 # MiniNet implementation plan
 
-Status: Stages 1-3 completed. The application foundation, typed contracts,
-composition wiring, and boundary checks run; business services/features are not
-implemented. Stage 4 is next. Evidence is recorded in
+Status: Stages 1-4 completed. The application foundation, typed contracts,
+composition, transport helpers, import boundaries, and PostgreSQL Storage run.
+Business services are not implemented. Stage 5 is next. Evidence is recorded in
 [architecture/validation.md](architecture/validation.md) and [PROGRESS.md](PROGRESS.md).
 
 Architecture reference: [corrected C&C architecture](architecture/README.md).
@@ -41,7 +41,7 @@ explicitly document the remaining gap before building dependent work.
 | 1 | Consistent architectural contracts and deliverables | Existing report and agreed corrections | Complete |
 | 2 | Minimal application and development tooling | 1 | Complete |
 | 3 | Domain ports, component wiring, boundary enforcement | 2 | Complete |
-| 4 | Migrated database and working Storage | 3 | Pending |
+| 4 | Migrated database and working Storage | 3 | Complete |
 | 5 | Complete authentication vertical slice | 4 | Pending |
 | 6 | Reproducible containerized application | 5 | Pending |
 | 7 | Complete mutual friend management | 5, 6 | Pending |
@@ -143,6 +143,16 @@ Deliverables:
 
 Completion gate: migrations apply to an empty database; repository tests pass,
 duplicates are constrained, and persisted data survives a restart.
+
+Completed: six-model Prisma schema, committed initial migration with native CHECK/
+participant constraints, server-only PrismaStorage/domain mapping, native concurrent
+pair upserts and atomic conversation/message transactions, scoped keyset cursors,
+repeatable Argon2id demo seed, and runner-owned isolated PostgreSQL tests. Frozen
+install, generation/schema validation, lint/typecheck/formatting, 74 unit tests,
+11 integration tests, boundary scan, and production build passed. Empty migrations,
+seed CLI twice, and a real isolated database restart were verified. See
+[storage.md](architecture/storage.md) and the progress log. Authentication and
+other social behavior remain later-stage work.
 
 ## Stage 5 - Deliver registration, login, and logout (EF-01)
 
@@ -257,4 +267,4 @@ reproduce the demo from the written instructions.
   architecture and traceability in the same change.
 - Do not add a second backend framework, microservices, brokers, realtime features,
   upload storage, or recommendations without a separately agreed scope change.
-- The next implementation step is Stage 4; this document itself authorizes no coding.
+- The next implementation step is Stage 5; this document itself authorizes no coding.

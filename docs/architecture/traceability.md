@@ -1,7 +1,7 @@
 # MiniNet requirement-to-architecture traceability
 
 Status: architecture and Stage 3 typed contracts, transport helpers, composition,
-and boundary tests are implemented. Social business behavior, routes, persistence,
+and boundary tests plus Stage 4 persistence are implemented. Social business behavior, routes,
 and the requirement journeys below remain **planned, not implemented or executed**.
 Contract evidence does not mark a functional requirement complete.
 
@@ -51,6 +51,23 @@ trace even when abbreviated in the following tables.
 See [the contract guide](contracts.md) for internal authentication issuance versus
 public wire DTOs and the static checker's deliberate limits.
 
+## Implemented Stage 4 persistence evidence
+
+| Requirements | Actual persistence implementation | Actual verification | What remains unproven |
+|---|---|---|---|
+| All | `prisma/schema.prisma`, `prisma/migrations/202611280001_initial/migration.sql`, `src/infrastructure/database/prisma-client.ts`, `src/components/storage/prisma-storage.ts` | `pnpm db:generate`, schema validation, empty database migrations, 11 tests in `tests/integration/storage.test.ts`, actual isolated PostgreSQL restart | Complete feature journeys and business authorization |
+| EF-01 | User/session repository areas, normalized unique accounts, safe public selects and hashed-session rows | Account uniqueness/public mapping; session persistence/revoke/expiry cleanup; repeatable Argon2id seed | Registration/password verification/session validity decisions and HTTP cookies |
+| EF-02, EF-03 | Post repository and `src/components/storage/cursor.ts` | Three post kinds; eligible-author restriction; stable timestamp/UUID paging; malformed/scope/deleted-anchor rejection | PostManager validation and authenticated friend-ID orchestration/UI |
+| EF-04 | Canonical conversation native upsert plus message transaction; participant/immutable-pair SQL triggers | Concurrent first messages retain one conversation; rollback leaves no new empty conversation; nonparticipant insert fails; stable scoped message paging | Authentication, conversation read authorization, MessageService and UI |
+| EF-05 | Canonical friendship native upsert/remove/list | Concurrent reversed calls retain one row; self/reversed native pair constraints; mutual lookup/removal | FriendManager caller authorization and user search/add/remove UI |
+
+`scripts/test-storage.mjs` and `compose.test.yaml` provision a unique test database
+and verify ownership before cleanup. The final restart run retained 23 users,
+user-ID fingerprint, and unchanged post/friend/conversation/message counts. The
+developer database was not reset. Cursor unit tests are in
+`tests/unit/storage-cursor.test.ts`. These are repository guarantees, not completed
+EF-01 through EF-05 journeys; see [storage.md](storage.md).
+
 ## Planned behavioral implementation and test evidence
 
 Paths below are targets and deliberately not clickable file links until the files
@@ -74,7 +91,7 @@ and architecture are updated together. Every row remains **not implemented**.
 - Public user search supports friend/recipient selection; it returns limited safe
   summaries through UserServices, without adding a seventh component.
 - Stage 3 implemented framework-independent contracts, composition, and import
-  restrictions; Stage 4 must implement Storage/migrations and transaction evidence.
+  restrictions; Stage 4 implemented Storage/migrations and transaction evidence.
 - Stage 6 proves clean-container startup and persistence across restart; Stage 10
   consolidates all requirement and architecture-conformance evidence.
 - Boundary checks now reject business imports of Next.js or Prisma, client imports

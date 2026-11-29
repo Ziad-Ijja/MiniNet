@@ -64,7 +64,9 @@ model, not an ACME language parser or an implementation test suite.
 - At the Stage 1 review, no application code or tests existed. Stage 2 subsequently
   added the runnable landing page and environment configuration tests. Stage 3 adds
   typed business/repository contracts, transport helpers, composition wiring, and
-  source-boundary checks. Social behavior/routes, database schema, and requirement
+  source-boundary checks. Stage 4 adds schema/migration, typed Prisma repositories,
+  safe mappings, transaction/cursor integration tests, repeatable seed, and actual
+  isolated database restart evidence. Social behavior/routes and requirement
   journeys remain planned in [traceability.md](traceability.md).
 - No npm/pnpm checks, build, Docker startup, runtime security checks, or database
   integration tests apply at this documentation-only stage.

@@ -1,0 +1,101 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PostKind {
+  TEXT
+  IMAGE
+  LINK
+}
+
+model User {
+  id           String         @id @default(uuid()) @db.Uuid
+  email        String         @unique @db.VarChar(254)
+  username     String         @unique @db.VarChar(40)
+  displayName  String         @map("display_name") @db.VarChar(80)
+  passwordHash String         @map("password_hash")
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamp(3)
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamp(3)
+  sessions     Session[]
+  posts        Post[]
+  friendsLow   Friendship[]   @relation("FriendLow")
+  friendsHigh  Friendship[]   @relation("FriendHigh")
+  chatsLow     Conversation[] @relation("ParticipantLow")
+  chatsHigh    Conversation[] @relation("ParticipantHigh")
+  messages     Message[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  tokenHash String   @unique @map("token_hash") @db.VarChar(64)
+  expiresAt DateTime @map("expires_at") @db.Timestamp(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Post {
+  id        String   @id @default(uuid()) @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  kind      PostKind
+  text      String?  @db.VarChar(500)
+  url       String?  @db.VarChar(2048)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(3)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([authorId, createdAt(sort: Desc), id(sort: Desc)])
+  @@map("posts")
+}
+
+model Friendship {
+  userLowId  String   @map("user_low_id") @db.Uuid
+  userHighId String   @map("user_high_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamp(3)
+  userLow    User     @relation("FriendLow", fields: [userLowId], references: [id], onDelete: Cascade)
+  userHigh   User     @relation("FriendHigh", fields: [userHighId], references: [id], onDelete: Cascade)
+
+  @@id([userLowId, userHighId])
+  @@index([userHighId])
+  @@map("friendships")
+}
+
+model Conversation {
+  id                String    @id @default(uuid()) @db.Uuid
+  participantLowId  String    @map("participant_low_id") @db.Uuid
+  participantHighId String    @map("participant_high_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamp(3)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamp(3)
+  participantLow    User      @relation("ParticipantLow", fields: [participantLowId], references: [id], onDelete: Cascade)
+  participantHigh   User      @relation("ParticipantHigh", fields: [participantHighId], references: [id], onDelete: Cascade)
+  messages          Message[]
+
+  @@unique([participantLowId, participantHighId])
+  @@index([participantHighId])
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(uuid()) @db.Uuid
+  conversationId String       @map("conversation_id") @db.Uuid
+  senderId       String       @map("sender_id") @db.Uuid
+  content        String       @db.VarChar(2000)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamp(3)
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt, id])
+  @@index([senderId])
+  @@map("messages")
+}

@@ -3,17 +3,17 @@
 A university architecture project: a small social network built as a modular
 monolith with explicit components and connectors.
 
-**Current scope:** Stage 1 architecture documentation, Stage 2 application
-foundation, and Stage 3 contracts/composition/boundary checks. The landing page runs; accounts, posts, friends, and messages are not
-implemented yet. See [progress](docs/PROGRESS.md) and the
+**Current scope:** architecture, application foundation, typed contracts, and
+PostgreSQL Storage implementation. The landing page runs; account/social services
+and their UI/API journeys are not implemented yet. See [progress](docs/PROGRESS.md) and the
 [implementation plan](docs/IMPLEMENTATION_PLAN.md) for delivery status.
 
 ## Architecture
 
 The six logical server components are ApplicationAPI, UserManager, PostManager,
 FriendManager, MessageService, and Storage. HTTP route adapters and their facade
-belong to ApplicationAPI. Business components use explicit ports, and Prisma will
-be encapsulated by Storage. Their typed contracts, transport helpers, and factory
+belong to ApplicationAPI. Business components use explicit ports; Prisma is
+encapsulated by Storage. Their typed contracts, transport helpers, and factory
 wiring exist; actual business implementations are planned for later stages.
 There are no placeholder successful service implementations.
 
@@ -24,6 +24,8 @@ Read the [architecture baseline](docs/architecture/README.md),
 The [Stage 3 contract guide](docs/architecture/contracts.md) explains identity,
 internal session issuance versus public DTOs, repository guarantees, and checker limits.
 Agents must read [AGENTS.md](AGENTS.md) before working.
+The [Storage guide](docs/architecture/storage.md) covers migrations, transaction
+guarantees, cursor semantics, server-only ownership, and isolated tests.
 
 ## Developer prerequisites
 
@@ -36,7 +38,10 @@ Agents must read [AGENTS.md](AGENTS.md) before working.
 Versions are pinned in `package.json` and `pnpm-lock.yaml`: Next.js 16.4.6,
 React 19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.5, Zod 4.6.7, and Vitest 5.1.2.
 The local database is PostgreSQL 17.12 Alpine, pinned by image digest in Compose.
-Prisma is added with persistence implementation in Stage 4.
+Prisma CLI/client/pg adapter are pinned to 7.10.1, pg to 8.23.1, and the seed uses
+@node-rs/argon2 2.2.2. Prisma 7 is a supported release line with the schema/client
+APIs used here. Install-script permissions are explicitly allowlisted in
+`pnpm-workspace.yaml`; no blanket native-script permission is needed.
 
 If pnpm is not installed, install the pinned version using your normal Node setup:
 
@@ -46,13 +51,8 @@ npm install --global pnpm@12.15.0
 
 ## Local setup
 
-From the repository root:
-
-```sh
-pnpm install --frozen-lockfile
-```
-
-Copy `.env.example` to `.env`:
+From the repository root, first copy `.env.example` to `.env` (Prisma's config
+loads this file during generation):
 
 ```powershell
 # Windows PowerShell
@@ -64,6 +64,13 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
+Then install locked dependencies and generate the client:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm db:generate
+```
+
 These are local demo defaults, not deployment credentials. Keep `.env` out of Git.
 The server validates that `DATABASE_URL` is a PostgreSQL URL at startup without
 including credentials in configuration errors. No database connection is made
@@ -73,6 +80,8 @@ Start the developer database and application:
 
 ```sh
 pnpm db:up
+pnpm db:deploy
+pnpm db:seed
 pnpm dev
 ```
 
@@ -101,15 +110,22 @@ pnpm check:boundaries
 pnpm typecheck
 pnpm format:check
 pnpm test
+pnpm test:integration
 pnpm build
 pnpm start
 ```
 
-`typecheck` first generates Next.js route types, so it works on a fresh checkout.
+After `pnpm db:generate`, `typecheck` generates Next.js route types, so it works
+on a fresh checkout without first running the application.
 `test` exercises environment validation, import-boundary negative fixtures,
 composition wiring, DTO/error mapping, and pagination limits, not unimplemented
 social features. `pnpm test:watch` starts Vitest in watch mode; `pnpm format` formats
-code/configuration. Reviewed source documentation is excluded from bulk formatting.
+code/configuration. `test` also covers cursor decoding/UUID canonicalization;
+`test:integration` owns a unique disposable PostgreSQL Compose project/database,
+applies migrations to an empty database, seeds twice, runs repository tests, checks
+a real database restart, and removes only its verified isolated volume. It never
+resets the developer database. Docker must be running; failures are not skipped.
+Reviewed source documentation is excluded from bulk formatting.
 Build and type generation share `.next` output: run those commands sequentially.
 
 To inspect the developer database:
@@ -119,9 +135,20 @@ docker compose -f compose.dev.yaml ps
 docker compose -f compose.dev.yaml logs db
 ```
 
-The database has no application schema yet. Migration/seed commands and demo
-accounts will be documented when implemented; no credentials for real accounts
-are included here.
+`pnpm db:deploy` applies committed migrations without resetting data. For a new
+schema change during development, use `pnpm db:migrate --name <description>` and
+review/commit the resulting SQL, preserving custom constraints/triggers.
+
+### Local demonstration data
+
+`pnpm db:seed` is repeatable and does not reset tables or replace existing account
+passwords. It creates fake accounts `alice@mininet.example.test`,
+`bob@mininet.example.test`, and `carol@mininet.example.test`, with local demo
+password **MiniNet-demo-2026!** (Argon2id hashes only in the database). It also
+creates one friendship, text/image/link posts, and a private message. These are
+public demonstration credentials, never real accounts. Login is not implemented
+until Stage 5. The image reference uses the app's existing localhost:3000 icon;
+adjust it if using a different demo origin. No sessions are seeded.
 
 ## Teacher reproduction target
 
@@ -138,6 +165,8 @@ PostgreSQL volume and all its data; it is not part of normal startup or testing:
 ```sh
 docker compose -f compose.dev.yaml down --volumes
 pnpm db:up
+pnpm db:deploy
+pnpm db:seed
 ```
 
 ## Repository layout
@@ -148,12 +177,17 @@ src/infrastructure/config/     Validated server-only environment access
 src/architecture/              Shared domain, internal records, errors, service/repository ports
 src/components/application-api/ Facade/transport contracts and pure mapping helpers
 src/infrastructure/composition/ Typed factory wiring, no default service implementations
+src/components/storage/        PrismaStorage repositories and scoped keyset cursors
+src/infrastructure/database/   Server-only Prisma PostgreSQL adapter
+prisma/                        Schema, committed migrations, repeatable demo seed
 scripts/check-boundaries.mjs   TypeScript AST dependency-policy checker
 tests/unit/                    Configuration, composition, transport, boundary fixtures
+tests/integration/             Real PostgreSQL repository verification
 docs/                          Architecture, sources, implementation plan, progress
 compose.dev.yaml               Local PostgreSQL service
+compose.test.yaml              Runner-owned disposable integration database
 ```
 
-Business contracts/composition are implemented; database schema and repositories
-begin in Stage 4. Keep the code and traceability documentation synchronized as
-those layers are implemented.
+Business contracts/composition and Storage are implemented. UserManager and
+authentication begin in Stage 5; other social components follow the staged plan.
+Keep code and traceability documentation synchronized as those layers are added.

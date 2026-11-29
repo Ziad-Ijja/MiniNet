@@ -1,0 +1,8 @@
+# Explicit native/runtime install-script allowlist; no blanket approval.
+packages:
+  - .
+allowBuilds:
+  esbuild: true
+  prisma: true
+  "@prisma/engines": true
+  "@prisma/client": true

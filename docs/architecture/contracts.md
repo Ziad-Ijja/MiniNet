@@ -69,9 +69,9 @@ friend dependency is only `getFriendIds`, supplied separately from its post stor
 resolve or create the canonical unique participant pair and insert the message in
 one transaction. Failed insertion must not leave a newly created empty conversation.
 Friendship pair creation must also withstand concurrent duplicate requests. These
-are repository guarantees to implement and integration-test in Stage 4, not behavior
-supplied by TypeScript interfaces. DatabaseAccess/SQL remains inside the future
-Storage implementation; composition accepts an already constructed StoragePort
+are repository guarantees now implemented and integration-tested by
+[Stage 4 Storage](storage.md), not behavior supplied by TypeScript interfaces.
+DatabaseAccess/SQL remains inside that private Storage implementation; composition accepts an already constructed StoragePort
 and does not invent a generic SQL API for business modules.
 
 PageQuery and Page carry an opaque cursor; ApplicationAPI currently checks its
@@ -79,7 +79,8 @@ bounded string shape and page size (default 20, maximum 50). This does not valid
 the encoded cursor, ordering, or dataset membership. The persistence implementation
 must reject malformed/invalid cursors and use stable `(createdAt, id)` ordering,
 newest first for feed and oldest first within message pages. Cursor encoding and
-database query semantics remain Stage 4+ work.
+database query semantics are now implemented by Storage and tested against real
+PostgreSQL. They do not supply business identity or conversation read authorization.
 
 ## Composition behavior
 

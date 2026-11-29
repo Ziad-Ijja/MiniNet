@@ -1,11 +1,12 @@
 # MiniNet progress and handover
 
-Last updated: 2026-11-28 (Europe/Paris).
+Last updated: 2026-11-29 (Europe/Paris).
 
 ## Current state
 
-- Phase: Stages 1-3 complete; Stage 4 Storage and persistence is next. The landing
-  page, environment validation, typed contracts/composition, and import checks run;
+- Phase: Stages 1-4 complete; Stage 5 authentication is next. The landing
+  page, environment validation, typed contracts/composition, import checks, and
+  PostgreSQL Storage run;
   social business services and feature journeys remain planned.
 - Active checkout: primary repository, `D:/Codebase/MiniNet`, branch `main`.
 - Workflow exception: the user requested remaining on `main` for now, without
@@ -18,6 +19,7 @@ Last updated: 2026-11-28 (Europe/Paris).
   [traceability matrix](architecture/traceability.md), and
   [validation record](architecture/validation.md). The MiniNet skill is aligned.
 - Stage 3 details: [contract and boundary guide](architecture/contracts.md).
+- Stage 4 details: [Storage/migration/test guide](architecture/storage.md).
 - Original assignment and course PDFs: [reference index](references/README.md),
   versioned in `docs/references/` for consultation when requirements are unclear.
 - Delivery sequence and acceptance gates: [implementation plan](IMPLEMENTATION_PLAN.md).
@@ -25,8 +27,9 @@ Last updated: 2026-11-28 (Europe/Paris).
   runs through `compose.dev.yaml`; full app/database packaging remains Stage 6.
 - Stages 1 and 2 were committed/pushed as `68db299` and `467eed8` on `main`.
   Stage 3 has been reviewed and its publication authorized by the user; the
-  accompanying commit contains the contracts and verification record. Git history
-  and the remote branch record publication state. No Stage 4+ implementation is claimed.
+  contracts were pushed as `4732567`. The user has authorized publication of the
+  reviewed Stage 4 implementation. Git history and the remote branch record the
+  resulting commit and publication state.
 - Publication of this documentation baseline is authorized by the user. Git history
   and the remote branch record the resulting commit and publication state.
 
@@ -37,7 +40,7 @@ Last updated: 2026-11-28 (Europe/Paris).
 | 1 - Architecture | Complete | Corrected architecture/diagrams; standalone ACME; dedicated planned traceability; aligned MiniNet skill; source/BNF review and passing structural checks | No Stage 1 gate work remains; actual ACME parser validation and Mermaid visual rendering remain explicit limitations |
 | 2 - Scaffold | Complete | Runnable Next.js/React/Tailwind landing; strict TS; pinned dependencies/lockfile; lint/format/Vitest; server env validation; healthy local PostgreSQL; setup README; passing checks | No Stage 2 gate work remains; full application packaging is Stage 6 |
 | 3 - Contracts | Complete | Framework-independent domain/service/repository contracts; safe transport helpers; typed factory composition; AST boundary checker and negative tests; all checks passed | No Stage 3 gate work remains; implementations and runtime security remain later stages |
-| 4 - Storage | Pending | Design only | Prisma schema, migrations, repositories, transactions, isolated integration tests, seed |
+| 4 - Storage | Complete | Six-model Prisma schema/migration; typed repositories; canonical/participant constraints; atomic concurrent writes; scoped keyset cursors; repeatable seed; 74 unit and 11 isolated integration tests; actual restart proof | No Stage 4 gate work remains; business authentication/authorization remains Stage 5+ |
 | 5 - Authentication | Pending | Design only | Registration/login/logout, sessions, protected page, behavior tests |
 | 6 - Reproduction | Pending | Startup target documented | Docker build/Compose, migration/seed initialization, clean-volume verification |
 | 7 - Friends | Pending | Design only | Search, mutual friendship operations, FriendLookup, UI and tests |
@@ -47,10 +50,10 @@ Last updated: 2026-11-28 (Europe/Paris).
 
 ## Next concrete actions
 
-1. Review Stage 3 contracts/composition/boundary changes and their documented limits.
-2. Continue with Stage 4 when requested: Prisma schema, committed migrations,
-   domain repositories, atomic pair/message guarantees, isolated integration tests,
-   and repeatable seed. Keep social services/routes for their planned stages.
+1. Review the Stage 4 persistence changes and their documented limits.
+2. Continue with Stage 5 when requested: UserManager credential/session behavior,
+   ApplicationAPI authentication orchestration/routes, secure cookies, protected
+   page, and registration/login/logout tests. Other social services remain later work.
 3. Preserve the current `main` checkout exception until the user changes it.
 4. Replace planned code/test references with actual evidence as subsequent stages
    are implemented; run a compatible ACME parser if tooling later becomes available.
@@ -63,11 +66,12 @@ Last updated: 2026-11-28 (Europe/Paris).
   Mermaid diagram sources were structurally checked, not visually rendered.
 - The app contains a landing page/environment configuration plus typed domain and
   component/repository contracts, transport helpers, factory wiring, and static
-  dependency checks. Database migrations, Prisma repositories, concrete business
-  services, authentication, social HTTP routes, and requirement/browser journeys do
-  not exist yet. Vitest covers configuration and Stage 3 mechanisms; it does not
-  prove runtime authorization, cursor ordering, or transaction behavior. Database
-  container health/connection is verified, not domain storage.
+  dependency checks, plus schema/migrations and Prisma repository implementations.
+  Concrete business services, authentication, social HTTP routes, and requirement/
+  browser journeys do not exist yet. Configuration/contracts/cursors are unit-tested;
+  real isolated PostgreSQL tests verify constraints, mapping, concurrent transaction
+  atomicity, scoped ordering, seed idempotency, and actual container restart persistence.
+  These do not prove authenticated identity or business resource authorization.
 - The import checker is an AST/module-graph policy, not a sandbox or whole-program
   proof. It rejects uninspected local code and computed imports; arbitrary package
   internals/eval/loaders and semantic route delegation require review/tests.
@@ -290,6 +294,74 @@ Last updated: 2026-11-28 (Europe/Paris).
   repositories, atomic persistence guarantees, isolated integration tests, and seed.
 - Stage 4 must preserve the architecture and avoid implementing authentication or
   other social services/routes ahead of their planned stages.
+
+### 2026-11-28 - Stage 4 Storage implementation
+
+- Agent / branch / worktree: stage_4_storage subagent; `main`; primary checkout,
+  under the user exception. No commit or push. Stage 3 is pushed as `4732567`.
+- Added Prisma 7.10.1 schema/migration, PostgreSQL adapter and Storage repository
+  implementation, scoped timestamp/UUID cursors, repeatable Argon2id demo seed,
+  and a disposable PostgreSQL Compose integration runner. No social services,
+  routes, or UI behavior were implemented.
+- Primary implementation references: Prisma's versioned v7 PostgreSQL, generators,
+  and transaction documentation; exact package metadata/API declarations. The
+  supported v7 line is deliberately pinned; no Prisma 8 API mixing.
+- Final verification: `pnpm install --frozen-lockfile`, `pnpm db:generate`,
+  `pnpm exec prisma validate`, `pnpm lint`, `pnpm typecheck`, `pnpm format:check`,
+  `pnpm test` (74/74 across five files), `pnpm check:boundaries` (19 source files),
+  `pnpm build`, and `pnpm test:integration` all passed. The isolated runner applied
+  the migration to an empty database, checked status, ran the real seed CLI twice,
+  and passed 11 integration tests including native immutable-pair/plaintext-hash
+  backstops and both mixed timestamp and tied-ID cursor boundaries.
+- Real restart evidence: the final isolated PostgreSQL container restart retained
+  23 users, their ID fingerprint, and unchanged post/friend/conversation/message
+  counts. A separate fresh-client read also passed. Verified owned-project cleanup
+  succeeded; the developer database and volume were never reset/deleted.
+- Initial tests caught CHECK/trigger errors reported by the Prisma pg adapter as
+  P2039; mapping now reads structured SQLSTATE metadata and returns safe domain
+  errors. Docker changed its ephemeral published port on restart; runner now
+  resolves the new port before reading persistence evidence.
+- Docker Desktop stopped unexpectedly during verification. Safe start/status and
+  a hidden Desktop launch restored the API; no reset, prune, WSL shutdown, or
+  unrelated process termination. Logs confirmed backend exits but not root cause.
+- An unexpected external overwrite regressed this progress file while the agent
+  had not edited it. Preserved the stale snapshot in ignored
+  `output/diagnostics/progress-stale-20261128.md` and restored this file alone from
+  HEAD before applying narrow Stage 4 changes. Earlier history is preserved;
+  source of the overwrite is unknown.
+- Pinned Prisma CLI/client/adapter 7.10.1, pg 8.23.1, @node-rs/argon2 2.2.2,
+  tsx 4.23.15, dotenv 18.0.10, and @types/pg 8.23.1. Replaced an initial node-argon2
+  dependency that fell back to Windows C++ compilation with platform-prebuilt
+  Node-RS hashing for reproduction. Install-script allowlist is limited to the
+  required Prisma/esbuild packages; generated client stays in ignored node_modules.
+- Added `prisma/schema.prisma`, migration SQL/lock, `prisma.config.ts`, repeatable
+  demo seed, `src/components/storage/{prisma-storage,cursor}.ts`, and private
+  `src/infrastructure/database/prisma-client.ts`. Added runner/config/Compose files,
+  `tests/integration/storage.test.ts`, cursor unit tests, and test-only server-marker
+  alias. No architecture topology change or boundary-rule weakening was needed.
+- Updated root README, storage guide, contracts/architecture/traceability/validation,
+  MiniNet skill, and stage plan. Existing historical handovers remain intact.
+- Parent stopped the old production preview to release host resources. No preview
+  is intentionally left running by Stage 4; isolated test services were cleaned up.
+- Parent review passed: inspected schema/native constraints, repository mapping,
+  transaction upserts, scoped cursor bounds, seed behavior, and isolation/cleanup
+  guards. Independently verified the boundary check, unchanged core ports/ACME,
+  exact version pins, documentation links/status, and preservation of all previous
+  handover history. Staged Stage 4 on `main`; no commit or push.
+- Remaining: Stage 5. No Stage 4 gate work remains; runtime
+  authentication and resource authorization are still explicitly unimplemented.
+
+### 2026-11-29 - Publish Stage 4 and delegate Stage 5
+
+- Active branch/worktree: `main`, primary checkout, under the user's exception.
+- User authorized committing/pushing Stage 4 and delegating Stage 5 to a subagent.
+- Reviewed the staged scope and whitespace; fetched origin and confirmed no
+  local/remote divergence before publication. Stage 4's test evidence is recorded
+  above; no implementation changes were needed for publication.
+- Next task: registration/login/logout, real session validation, secure cookies,
+  protected-page access, and associated unit/integration/browser evidence.
+- Keep friendship, publishing/feed, messaging, and full-stack Docker packaging
+  for their planned stages. Preserve history and update status with actual results.
 
 ## Handover entry template
 

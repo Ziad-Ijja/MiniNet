@@ -1,7 +1,8 @@
 # MiniNet: corrected component-and-connector architecture
 
-Status: Stages 1-3 completed: architecture baseline, application foundation, typed
-contracts/composition/boundary checks. Business services are not implemented. Parser and architecture-diagram
+Status: Stages 1-4 completed: architecture baseline, application foundation, typed
+contracts/composition/boundary checks, and PostgreSQL Storage. Business services
+are not implemented. Parser and architecture-diagram
 rendering limitations are recorded in [validation.md](validation.md).
 
 This document transcribes the architecture in the MiniNet report supplied as
@@ -130,6 +131,11 @@ Storage implements database transactions, schema mapping, uniqueness handling, a
 parameterized database operations. Domain components retain decisions such as
 whether a requester may read a conversation or delete a post. Storage supports
 these decisions without becoming the owner of all business logic.
+
+The concrete [Stage 4 Storage implementation](storage.md) is now available:
+`src/components/storage/prisma-storage.ts`, its private database adapter, the
+Prisma schema/migration, and isolated integration tests. These implement repository
+guarantees without implementing business authentication or resource authorization.
 
 ## 4. Connectors, roles, and attachments
 
