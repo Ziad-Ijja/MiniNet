@@ -1,9 +1,5 @@
 import type { AuthenticatedActor } from "@/architecture/contracts/domain";
-import type {
-  Credentials,
-  RegisterInput,
-  SessionGrant,
-} from "@/architecture/contracts/internal";
+import type { SessionGrant } from "@/architecture/contracts/internal";
 import type {
   ConversationDto,
   MessageDto,
@@ -22,10 +18,10 @@ export interface PageRequest {
   readonly limit?: number;
 }
 
-export interface HttpRequests {
-  register(input: RegisterInput): Promise<PublicUserDto>;
+export interface AuthenticationRequests {
+  register(input: unknown): Promise<PublicUserDto>;
   // Adapter serializes only grant.user and sets grant.rawToken as HttpOnly cookie.
-  authenticate(input: Credentials): Promise<SessionGrant>;
+  authenticate(input: unknown): Promise<SessionGrant>;
   logout(context: RequestContext): Promise<void>;
   // Shared entry for HTTP session reads and server-rendered protected-page checks.
   // Server pages enter here; never call Storage or database adapters directly.
@@ -34,6 +30,9 @@ export interface HttpRequests {
     context: RequestContext,
     query: string,
   ): Promise<readonly PublicUserDto[]>;
+}
+
+export interface HttpRequests extends AuthenticationRequests {
   createPost(context: RequestContext, input: unknown): Promise<PostDto>;
   getFeed(
     context: RequestContext,

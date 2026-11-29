@@ -1,6 +1,6 @@
 ---
 name: mininet-codebase
-version: 1.3.0
+version: 1.4.0
 description: Instructions for an AI coding agent to design, implement, test, and document the MiniNet component-and-connector social-network prototype.
 language: en
 ---
@@ -15,6 +15,14 @@ current scope, workflow exception, and shared handover requirements. The origina
 assignment/course PDFs are in `docs/references/`. Team technology choices and
 supporting features below are not additional assignment requirements. All code
 examples and proposed paths are design targets until actually implemented.
+
+Current implementation: Storage and the authentication slice use real adapters.
+`composeAuthentication` assembles only UserManager and AuthenticationRequests;
+never invent successful social-service placeholders to instantiate HttpRequests.
+The dynamic `/account` page enters ApplicationAPI.requireIdentity; `/feed` follows
+in Stage 8. See `docs/architecture/authentication.md`. Business modules may use
+Zod alone as a neutral validator; shared contracts remain dependency free.
+`pnpm test:e2e` and `pnpm test:auth` run the same isolated auth/browser pipeline.
 
 ## 0. Instructions to the coding agent
 

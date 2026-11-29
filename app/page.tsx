@@ -35,12 +35,12 @@ export default function Home() {
           </svg>
           MiniNet
         </Link>
-        <a
-          href="#about"
+        <Link
+          href="/login"
           className="inline-flex min-h-11 items-center text-sm font-medium text-muted underline-offset-4 hover:text-ink hover:underline"
         >
-          About MiniNet
-        </a>
+          Log in
+        </Link>
       </header>
 
       <main id="main-content" tabIndex={-1} className="flex-1">
@@ -65,7 +65,9 @@ export default function Home() {
                 className="size-2 rounded-full bg-accent"
                 aria-hidden="true"
               />
-              Something good is taking shape
+              <Link href="/register" className="underline underline-offset-4">
+                Create your account
+              </Link>
             </p>
           </div>
 
@@ -129,8 +131,8 @@ export default function Home() {
             ))}
           </ul>
           <p className="mt-10 max-w-2xl text-sm leading-relaxed text-muted">
-            MiniNet is in development. Accounts, sharing, and messaging are not
-            available yet.
+            MiniNet is taking shape. Accounts are ready; sharing, your friend
+            feed, and private messaging are coming in future updates.
           </p>
         </section>
       </main>

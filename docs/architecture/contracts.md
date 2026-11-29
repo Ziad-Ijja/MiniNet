@@ -1,8 +1,8 @@
 # Stage 3: executable contracts and dependency boundaries
 
-Status: contracts, transport helpers, composition wiring, and import checks are
-implemented. Business services, database repositories, social routes, runtime
-authorization, and requirement journeys are not implemented by this stage.
+Status: Stage 3 established these contracts and checks. Stage 4 implemented
+Storage; Stage 5 adds the real authentication slice described in
+[authentication.md](authentication.md). Social implementations remain planned.
 
 ## Provided and required ports
 
@@ -33,24 +33,27 @@ UserServices still requires logout and user search to support the agreed journey
 ## Identity and HTTP boundary
 
 `RequestContext` contains a session token read by a server-side HTTP/cookie adapter,
-not a caller-supplied actor ID. A future facade must call
-`UserServices.validateSession` before invoking a protected operation and pass its
+not a caller-supplied actor ID. The authentication facade calls
+`UserServices.validateSession` before invoking a protected operation and passes its
 `AuthenticatedActor` result. Target friend/recipient/post/conversation IDs identify
 resources; they never establish caller identity. TypeScript shapes are not runtime
-security: session validation and domain membership checks remain Stage 5+ work.
+security. Stage 5 implements session
+validation; social resource membership checks remain with later business stages.
 
 `HttpRequests` names the internal facade side of the architectural HTTP boundary;
 it is not a JSON wire schema. In particular, `authenticate` returns an internal
 `SessionGrant` so the adapter can set `rawToken` in an HTTP-only cookie. Only its
 public user DTO belongs in a JSON response. Raw tokens, hashes, account email,
-and persistence records are excluded by explicit response mappers. Password input
-and issuance contracts are server-only and cannot be imported by browser modules.
+and persistence records are excluded by explicit response mappers. Public
+password-input shapes live in `contracts/auth-input.ts` and are safe DTO
+type exports. Stored account/session and issuance contracts remain server-only.
 
 Server-rendered protected-page checks enter through `requireIdentity(context)`
 on this facade contract. They do not call UserManager, Storage, or Prisma directly.
-No `requireIdentity` implementation or protected page is claimed yet.
+Stage 5 implements this entry for the dynamic `/account` page. It resolves identity
+on every server request and redirects unauthenticated visitors before rendering.
 
-The future transport adapter validates incoming JSON/query shapes and delegates
+The authentication transport adapter validates incoming JSON/query shapes and delegates
 to the facade; domain validation stays with the owning business component. The
 current HTTP error mapper returns a plain `{ status, body }` result, leaving
 NextResponse/Response construction to the transport adapter. Known error codes map
@@ -90,11 +93,14 @@ containing only `getFriendIds` into the PostManager factory, then passes the fou
 provided business interfaces to the ApplicationAPI factory. Calls preserve the
 provider's receiver and result/error semantics.
 
-There are no default factories, concrete business classes, global singleton
-imports, or fake successful implementations in production code. Later stages supply
-real implementations; component-internal password/token adapters can be captured
-by their factories without becoming extra architectural components. Test-only
-fakes prove the required wiring and throw on unexpected calls.
+`composeAuthentication(storage, factories)` is the narrow Stage 5 assembly for
+AuthenticationRequests, a subset of HttpRequests. It wires only real UserManager
+and the authentication facade; it does not fabricate Post/Friend/Message services.
+The production auth runtime captures injected technical UserSecurity helpers and
+a clock at its factory. These implement hashing/randomness without business Node
+imports and do not add architectural ports or change the ACME topology. Runtime
+services are module scoped; only the development database client/pool is globally
+cached for HMR. Test-only fakes prove wiring and throw on unexpected calls.
 
 ## Automated boundary checks
 
@@ -111,6 +117,9 @@ Rules enforce:
   framework/database libraries.
 - Business components can import their own internals and shared contracts, not
   another component's private implementation or Next.js/React/Node/database APIs.
+- Zod alone is permitted as a neutral runtime validator in business modules;
+  shared architecture contracts still reject external dependencies. This narrow
+  allowance does not permit Node, Next, Prisma, infrastructure, or private imports.
 - Database libraries and database adapters belong to Storage; only composition
   may assemble those implementations with other components.
 - Other components' internals cannot be reached through convenience barrels/helpers.

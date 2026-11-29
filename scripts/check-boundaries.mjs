@@ -23,6 +23,8 @@ const forbiddenServerPackage = (name) =>
   );
 const frameworkPackage = (name) =>
   /^(?:next|react|react-dom)(?:\/|$)/.test(name);
+// Neutral domain validation is allowed; this is not a framework/DB adapter escape.
+const neutralBusinessPackage = (name) => /^(?:zod)(?:\/|$)/.test(name);
 
 function isTypeOnly(node) {
   if (node.isTypeOnly) return true;
@@ -213,6 +215,10 @@ export function checkBoundaries(rootDirectory, files, compilerOptions = {}) {
           forbiddenServerPackage(edge.specifier) ||
           frameworkPackage(edge.specifier) ||
           (edge.target &&
+            !(
+              edge.target.includes("/node_modules/") &&
+              neutralBusinessPackage(edge.specifier)
+            ) &&
             !target.startsWith("src/architecture/") &&
             targetOwner !== owner)
         ) {

@@ -9,6 +9,7 @@ describe("server environment", () => {
       const url = `${protocol}://demo:local@localhost:5432/mininet?schema=public`;
       expect(parseServerEnvironment({ DATABASE_URL: url })).toEqual({
         DATABASE_URL: url,
+        APP_ORIGIN: "http://localhost:3000",
       });
     },
   );
@@ -44,6 +45,24 @@ describe("server environment", () => {
         DATABASE_URL: "postgresql://localhost/mininet",
         UNRELATED_SECRET: "do-not-return",
       }),
-    ).toEqual({ DATABASE_URL: "postgresql://localhost/mininet" });
+    ).toEqual({
+      DATABASE_URL: "postgresql://localhost/mininet",
+      APP_ORIGIN: "http://localhost:3000",
+    });
+  });
+
+  it.each([
+    "not-a-url",
+    "https://example.com/path",
+    "https://user:secret@example.com",
+    "file:///tmp",
+    "https://example.com/",
+  ])("rejects invalid origin %s", (APP_ORIGIN) => {
+    expect(() =>
+      parseServerEnvironment({
+        DATABASE_URL: "postgresql://localhost/mininet",
+        APP_ORIGIN,
+      }),
+    ).toThrow("Invalid server configuration: APP_ORIGIN");
   });
 });

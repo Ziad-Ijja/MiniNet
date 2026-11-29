@@ -1,6 +1,23 @@
 import { z } from "zod";
 
 const serverEnvironmentSchema = z.object({
+  APP_ORIGIN: z
+    .string()
+    .url()
+    .default("http://localhost:3000")
+    .refine((value) => {
+      try {
+        const url = new URL(value);
+        return (
+          ["http:", "https:"].includes(url.protocol) &&
+          url.origin === value &&
+          !url.username &&
+          !url.password
+        );
+      } catch {
+        return false;
+      }
+    }, "APP_ORIGIN must be an HTTP(S) origin without a path or credentials"),
   DATABASE_URL: z
     .string()
     .url()

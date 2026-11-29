@@ -1,9 +1,9 @@
 # MiniNet requirement-to-architecture traceability
 
-Status: architecture and Stage 3 typed contracts, transport helpers, composition,
-and boundary tests plus Stage 4 persistence are implemented. Social business behavior, routes,
-and the requirement journeys below remain **planned, not implemented or executed**.
-Contract evidence does not mark a functional requirement complete.
+Status: architecture/contracts and Stage 4 persistence are implemented. Stage 5
+implements EF-01 with real UserManager, HTTP adapters, and protected rendering;
+verification passed and is recorded in PROGRESS.md. EF-02 through EF-05 remain planned.
+Historical contract evidence alone does not mark a functional requirement complete.
 
 Sources: [assignment brief](../references/Projet%20ASA%202026-%20MiniNet.pdf), page 1
 for the five functions and page 2 for architecture/code conformance; the reviewed
@@ -68,15 +68,15 @@ developer database was not reset. Cursor unit tests are in
 `tests/unit/storage-cursor.test.ts`. These are repository guarantees, not completed
 EF-01 through EF-05 journeys; see [storage.md](storage.md).
 
-## Planned behavioral implementation and test evidence
+## Behavioral implementation and test evidence
 
 Paths below are targets and deliberately not clickable file links until the files
-exist. HTTP route names and exact test filenames can evolve, provided the matrix
-and architecture are updated together. Every row remains **not implemented**.
+exist. EF-01 uses the actual paths below; social paths remain proposed. HTTP route
+names and test filenames can evolve if this matrix is updated with them.
 
 | ID / delivery stage | Planned UI / HTTP entry | Planned code locations | Planned verification locations and behavior | State |
 |---|---|---|---|---|
-| EF-01 / Stage 5 | `/register`, `/login`, protected landing; `/api/auth/{register,login,session,logout}` | `app/api/auth/**/route.ts`; `src/components/application-api/`; `src/components/user-manager/`; `src/components/storage/` | `tests/unit/user-manager.test.ts`: account/session rules; `tests/integration/auth.test.ts`: persisted login/logout and revocation; `tests/e2e/auth.spec.ts`: register/login/protected-page/logout flow | Planned; not implemented; no tests run |
+| EF-01 / Stage 5 | `/register`, `/login`, server-protected `/account`; `/api/auth/{register,login,session,logout}` | `app/api/auth/**/route.ts`; `src/components/application-api/{authentication-api,auth-http}.ts`; `src/components/user-manager/{user-manager,schemas}.ts`; `src/infrastructure/composition/auth-runtime.ts`; real Storage | `tests/unit/authentication.test.ts`: domain, facade, strict body/cookie/origin rules; `tests/integration/auth.test.ts`: real hashing, normalization, persisted sessions, expiry/revocation; `scripts/test-auth-http.mjs`: real HTTP and app restart; `tests/e2e/auth.spec.ts`: browser journey and secure cookies | Complete; 109 unit / 15 integration / 3 browser tests and production HTTP/restart checks pass; see PROGRESS.md |
 | EF-02 / Stage 8 | Post composer on `/feed`; `POST /api/posts` | `app/api/posts/route.ts`; `src/components/application-api/`; `src/components/post-manager/`; `src/components/storage/` | `tests/unit/post-manager.test.ts`: three valid kinds, invalid combinations, actor identity; `tests/integration/posts.test.ts`: author/content persistence; `tests/e2e/posts-feed.spec.ts`: publish all kinds | Planned; not implemented; no tests run |
 | EF-03 / Stage 8 | `/feed`; `GET /api/feed` | `app/api/feed/route.ts`; `src/components/post-manager/`; `src/components/friend-manager/`; `src/components/storage/` | `tests/unit/post-manager.test.ts`: narrow FriendLookup and author restriction; `tests/integration/feed.test.ts`: stable pagination, unrelated-user exclusion, friendship removal; `tests/e2e/posts-feed.spec.ts`: friend sees post | Planned; not implemented; no tests run |
 | EF-04 / Stage 9 | `/messages`, conversation view; `/api/conversations/with/:otherUserId`, `/api/conversations/with/:otherUserId/messages`, `/api/conversations/:conversationId/messages` | `app/api/conversations/**/route.ts`; `src/components/application-api/`; `src/components/message-service/`; `src/components/storage/` | `tests/unit/message-service.test.ts`: membership; `tests/integration/messages.test.ts`: one canonical conversation, atomic first message, stable history; `tests/e2e/messages.spec.ts`: two-account exchange and third-user denial | Planned; not implemented; no tests run |

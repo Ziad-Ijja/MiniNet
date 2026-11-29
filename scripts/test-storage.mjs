@@ -61,6 +61,8 @@ try {
     "--config",
     "vitest.integration.config.mts",
   ]);
+  if (process.argv.includes("--auth"))
+    command(node, ["scripts/test-auth-http.mjs"]);
 
   // Prove data survives an actual PostgreSQL container restart, not just a new
   // Prisma connection. Integration tests leave deterministic seeded rows behind.

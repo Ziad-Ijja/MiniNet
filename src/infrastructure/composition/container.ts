@@ -10,7 +10,31 @@ import type {
   UserServices,
 } from "@/architecture/ports/component-ports";
 import type { StoragePort } from "@/architecture/ports/storage.port";
-import type { HttpRequests } from "@/components/application-api/ports";
+import type {
+  AuthenticationRequests,
+  HttpRequests,
+} from "@/components/application-api/ports";
+import type { UserStorage } from "@/architecture/ports/storage.port";
+
+export interface AuthenticationFactories {
+  readonly userManager: (dependencies: UserManagerDependencies) => UserServices;
+  readonly authenticationApi: (
+    userOperations: UserServices,
+  ) => AuthenticationRequests;
+}
+
+// Stage 5 realizes only the authentication portion of the same architecture;
+// other component factories are not fabricated until their implementation stages.
+export function composeAuthentication(
+  storage: UserStorage,
+  factories: AuthenticationFactories,
+) {
+  return factories.authenticationApi(
+    factories.userManager({
+      storage: { users: storage.users, sessions: storage.sessions },
+    }),
+  );
+}
 
 export interface ComponentFactories {
   readonly userManager: (dependencies: UserManagerDependencies) => UserServices;

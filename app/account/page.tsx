@@ -1,0 +1,40 @@
+import { redirect } from "next/navigation";
+import { DomainError } from "@/architecture/errors/domain-error";
+import { readSessionContext } from "@/components/application-api/auth-http";
+import { getAuthenticationRuntime } from "@/infrastructure/composition/auth-runtime";
+import { AuthShell } from "@/ui/components/auth-shell";
+import { LogoutButton } from "@/ui/components/logout-button";
+
+export const dynamic = "force-dynamic";
+export default async function AccountPage() {
+  let actor;
+  try {
+    actor = await getAuthenticationRuntime().api.requireIdentity(
+      await readSessionContext(),
+    );
+  } catch (error) {
+    if (error instanceof DomainError && error.code === "AUTHENTICATION_ERROR")
+      redirect("/login");
+    throw error;
+  }
+  return (
+    <AuthShell>
+      <p className="text-sm font-semibold text-accent">Your account</p>
+      <h1 className="mt-3 text-4xl font-bold tracking-tight [overflow-wrap:anywhere]">
+        Hello, {actor.user.displayName}.
+      </h1>
+      <p className="mt-4 text-muted">
+        You are logged in as{" "}
+        <span className="font-semibold text-ink [overflow-wrap:anywhere]">
+          @{actor.user.username}
+        </span>
+        .
+      </p>
+      <p className="mt-6 mb-8 leading-relaxed text-muted">
+        Your MiniNet account is ready. Sharing, your friend feed, and private
+        conversations are coming in future updates.
+      </p>
+      <LogoutButton />
+    </AuthShell>
+  );
+}

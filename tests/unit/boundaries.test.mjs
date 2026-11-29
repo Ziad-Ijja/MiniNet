@@ -12,6 +12,14 @@ const rules = (files) =>
   checkBoundaries(root, files).map((violation) => violation.rule);
 
 describe("architecture import boundaries", () => {
+  it("permits the neutral Zod validator in business implementation modules", () => {
+    expect(
+      rules({
+        "src/components/user-manager/schemas.ts":
+          'import { z } from "zod"; export const input = z.string();',
+      }),
+    ).toEqual([]);
+  });
   it("accepts the current repository graph", () => {
     expect(inspectRepository(root).violations).toEqual([]);
   });

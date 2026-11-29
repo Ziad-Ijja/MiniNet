@@ -66,8 +66,9 @@ model, not an ACME language parser or an implementation test suite.
   typed business/repository contracts, transport helpers, composition wiring, and
   source-boundary checks. Stage 4 adds schema/migration, typed Prisma repositories,
   safe mappings, transaction/cursor integration tests, repeatable seed, and actual
-  isolated database restart evidence. Social behavior/routes and requirement
-  journeys remain planned in [traceability.md](traceability.md).
+  isolated database restart evidence. Stage 5 adds the real EF-01 authentication
+  journey, production HTTP security/app restart checks, and Chromium coverage.
+  Social journeys remain planned in [traceability.md](traceability.md).
 - No npm/pnpm checks, build, Docker startup, runtime security checks, or database
   integration tests apply at this documentation-only stage.
 

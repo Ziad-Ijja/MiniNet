@@ -6,6 +6,16 @@ import type {
   PublicUser,
 } from "@/architecture/contracts/domain";
 
+export type {
+  RegisterInput as RegisterRequestDto,
+  Credentials as LoginRequestDto,
+} from "@/architecture/contracts/auth-input";
+
+export interface ApiResult<T> {
+  readonly data: T | null;
+  readonly error: { readonly code: string; readonly message: string } | null;
+}
+
 export interface PublicUserDto {
   readonly id: string;
   readonly username: string;

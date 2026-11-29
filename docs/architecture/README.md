@@ -1,8 +1,8 @@
 # MiniNet: corrected component-and-connector architecture
 
-Status: Stages 1-4 completed: architecture baseline, application foundation, typed
-contracts/composition/boundary checks, and PostgreSQL Storage. Business services
-are not implemented. Parser and architecture-diagram
+Status: Stages 1-5 completed, including the verified authentication vertical slice. UserManager, the authentication facade/HTTP routes, and the
+protected `/account` page use real Storage. Social components remain planned.
+See [authentication.md](authentication.md) for paths and connector mapping. Parser and architecture-diagram
 rendering limitations are recorded in [validation.md](validation.md).
 
 This document transcribes the architecture in the MiniNet report supplied as

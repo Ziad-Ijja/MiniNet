@@ -1,8 +1,8 @@
 # MiniNet implementation plan
 
-Status: Stages 1-4 completed. The application foundation, typed contracts,
-composition, transport helpers, import boundaries, and PostgreSQL Storage run.
-Business services are not implemented. Stage 5 is next. Evidence is recorded in
+Status: Stages 1-5 completed. The foundation, typed contracts/composition, import
+boundaries, PostgreSQL Storage, and authentication vertical slice run. Stage 6
+container packaging is next; social services remain planned. Evidence is recorded in
 [architecture/validation.md](architecture/validation.md) and [PROGRESS.md](PROGRESS.md).
 
 Architecture reference: [corrected C&C architecture](architecture/README.md).
@@ -42,7 +42,7 @@ explicitly document the remaining gap before building dependent work.
 | 2 | Minimal application and development tooling | 1 | Complete |
 | 3 | Domain ports, component wiring, boundary enforcement | 2 | Complete |
 | 4 | Migrated database and working Storage | 3 | Complete |
-| 5 | Complete authentication vertical slice | 4 | Pending |
+| 5 | Complete authentication vertical slice | 4 | Complete |
 | 6 | Reproducible containerized application | 5 | Pending |
 | 7 | Complete mutual friend management | 5, 6 | Pending |
 | 8 | Publications and friends' feed | 7 | Pending |
@@ -169,6 +169,10 @@ Deliverables:
 
 Completion gate: a browser user registers, logs in, opens a protected page, logs
 out, and loses protected access. Database sessions persist across app restarts.
+
+Gate satisfied 2026-11-29: 109 unit tests, 15 isolated PostgreSQL tests, production
+HTTP checks, actual app-process/session restart, three Chromium journeys, and real
+database restart passed. See PROGRESS.md and architecture/authentication.md.
 
 ## Stage 6 - Make execution reproducible early
 

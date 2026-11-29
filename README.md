@@ -3,9 +3,9 @@
 A university architecture project: a small social network built as a modular
 monolith with explicit components and connectors.
 
-**Current scope:** architecture, application foundation, typed contracts, and
-PostgreSQL Storage implementation. The landing page runs; account/social services
-and their UI/API journeys are not implemented yet. See [progress](docs/PROGRESS.md) and the
+**Current scope:** architecture, application foundation, PostgreSQL Storage, and
+registration/login/session/logout with a protected account page. Social features
+and full-stack Docker packaging follow in later stages. See [progress](docs/PROGRESS.md) and the
 [implementation plan](docs/IMPLEMENTATION_PLAN.md) for delivery status.
 
 ## Architecture
@@ -14,7 +14,7 @@ The six logical server components are ApplicationAPI, UserManager, PostManager,
 FriendManager, MessageService, and Storage. HTTP route adapters and their facade
 belong to ApplicationAPI. Business components use explicit ports; Prisma is
 encapsulated by Storage. Their typed contracts, transport helpers, and factory
-wiring exist; actual business implementations are planned for later stages.
+wiring exist; UserManager and the authentication facade use real Storage.
 There are no placeholder successful service implementations.
 
 Read the [architecture baseline](docs/architecture/README.md),
@@ -26,6 +26,8 @@ internal session issuance versus public DTOs, repository guarantees, and checker
 Agents must read [AGENTS.md](AGENTS.md) before working.
 The [Storage guide](docs/architecture/storage.md) covers migrations, transaction
 guarantees, cursor semantics, server-only ownership, and isolated tests.
+The [authentication guide](docs/architecture/authentication.md) covers session
+security, HTTP routes, protected rendering, and browser verification.
 
 ## Developer prerequisites
 
@@ -42,6 +44,7 @@ Prisma CLI/client/pg adapter are pinned to 7.10.1, pg to 8.23.1, and the seed us
 @node-rs/argon2 2.2.2. Prisma 7 is a supported release line with the schema/client
 APIs used here. Install-script permissions are explicitly allowlisted in
 `pnpm-workspace.yaml`; no blanket native-script permission is needed.
+Playwright 1.65.1 supplies the real Chromium authentication journey.
 
 If pnpm is not installed, install the pinned version using your normal Node setup:
 
@@ -89,6 +92,9 @@ Open [localhost:3000](http://localhost:3000). The page uses local fonts and asse
 so building or rendering it does not fetch fonts/images from an external service.
 The landing page can run without the database container, but `.env` is still
 required for server environment validation.
+Use `/register` to create an account, `/login` to sign in, and `/account` to see
+your server-validated identity and log out. `APP_ORIGIN` must exactly match the
+browser origin, including hostname and port, for state-changing requests.
 
 Stop the development server with Ctrl+C. Stop PostgreSQL while retaining its data:
 
@@ -98,7 +104,8 @@ pnpm db:down
 
 For concurrent worktrees, choose a different `COMPOSE_PROJECT_NAME` and
 `POSTGRES_PORT` in each checkout's `.env`, update the `DATABASE_URL` port to match,
-and use a different application port, for example `pnpm dev --port 3001`.
+and use a different application port, for example `pnpm dev --port 3001`, with
+`APP_ORIGIN=http://localhost:3001`.
 The database is published only on localhost. Do not change database credentials
 on an existing volume expecting the database to reinitialize automatically.
 
@@ -111,6 +118,8 @@ pnpm typecheck
 pnpm format:check
 pnpm test
 pnpm test:integration
+pnpm exec playwright install chromium
+pnpm test:e2e
 pnpm build
 pnpm start
 ```
@@ -125,6 +134,12 @@ code/configuration. `test` also covers cursor decoding/UUID canonicalization;
 applies migrations to an empty database, seeds twice, runs repository tests, checks
 a real database restart, and removes only its verified isolated volume. It never
 resets the developer database. Docker must be running; failures are not skipped.
+`test:auth` and `test:e2e` are equivalent for the current authentication coverage:
+both provision that isolated database, build/start the production app on an owned
+loopback port, verify HTTP security and sessions across a real app restart, and
+run Chromium registration/login/protected-page/logout checks. Neither targets
+the developer database. Run either alias once; the browser requires the Chromium
+installation above. Screenshots and transient reports stay in ignored `output/`.
 Reviewed source documentation is excluded from bulk formatting.
 Build and type generation share `.next` output: run those commands sequentially.
 
@@ -146,8 +161,8 @@ passwords. It creates fake accounts `alice@mininet.example.test`,
 `bob@mininet.example.test`, and `carol@mininet.example.test`, with local demo
 password **MiniNet-demo-2026!** (Argon2id hashes only in the database). It also
 creates one friendship, text/image/link posts, and a private message. These are
-public demonstration credentials, never real accounts. Login is not implemented
-until Stage 5. The image reference uses the app's existing localhost:3000 icon;
+public demonstration credentials, never real accounts. Sign in at `/login`.
+The image reference uses the app's existing localhost:3000 icon;
 adjust it if using a different demo origin. No sessions are seeded.
 
 ## Teacher reproduction target
@@ -175,19 +190,23 @@ pnpm db:seed
 app/                           Next.js pages, root layout, and styles
 src/infrastructure/config/     Validated server-only environment access
 src/architecture/              Shared domain, internal records, errors, service/repository ports
-src/components/application-api/ Facade/transport contracts and pure mapping helpers
-src/infrastructure/composition/ Typed factory wiring, no default service implementations
+src/components/application-api/ Authentication facade/HTTP adapters, contracts and mapping
+src/components/user-manager/   Accounts, passwords, sessions and safe user lookup
+src/ui/                       Browser forms and reusable presentation
+src/infrastructure/composition/ Typed full/auth-only factory wiring and real auth assembly
+src/infrastructure/security/  Injected Argon2id/token/clock helpers
 src/components/storage/        PrismaStorage repositories and scoped keyset cursors
 src/infrastructure/database/   Server-only Prisma PostgreSQL adapter
 prisma/                        Schema, committed migrations, repeatable demo seed
 scripts/check-boundaries.mjs   TypeScript AST dependency-policy checker
 tests/unit/                    Configuration, composition, transport, boundary fixtures
-tests/integration/             Real PostgreSQL repository verification
+tests/integration/             Real PostgreSQL repository and authentication verification
+tests/e2e/                     Isolated production Chromium authentication journeys
 docs/                          Architecture, sources, implementation plan, progress
 compose.dev.yaml               Local PostgreSQL service
 compose.test.yaml              Runner-owned disposable integration database
 ```
 
-Business contracts/composition and Storage are implemented. UserManager and
-authentication begin in Stage 5; other social components follow the staged plan.
+Business contracts/composition, Storage, UserManager, and authentication are
+implemented; other social components follow the staged plan.
 Keep code and traceability documentation synchronized as those layers are added.
