@@ -3,6 +3,12 @@
 Status: architecture/contracts and Stage 4 persistence are implemented. Stage 5
 implements EF-01 with real UserManager, HTTP adapters, and protected rendering;
 verification passed and is recorded in PROGRESS.md. EF-02 through EF-05 remain planned.
+Stage 6 packages that EF-01 slice in the production Docker application, with
+automatic database initialization. [Deployment details](deployment.md) and
+`scripts/test-compose.mjs` connect reproducible startup to actual Chromium
+registration/login/logout, seeded login, cookie/origin checks, and data/session
+retention after app/database container recreation. The six components and their
+port/connector topology are unchanged.
 Historical contract evidence alone does not mark a functional requirement complete.
 
 Sources: [assignment brief](../references/Projet%20ASA%202026-%20MiniNet.pdf), page 1

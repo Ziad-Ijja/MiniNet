@@ -4,9 +4,11 @@ Last updated: 2026-11-29 (Europe/Paris).
 
 ## Current state
 
-- Phase: Stages 1-5 complete. Real registration/login/session/logout and the
-  server-protected account page run against Storage. Stage 6 packaging is next;
-  friends, posts/feed, and messaging remain planned.
+- Phase: Stages 1-6 complete. Real registration/login/session/logout and the
+  server-protected account page run against Storage, including production Docker
+  startup and persistent demo data. Stage 7 friends is next; posts/feed and
+  messaging also remain planned. Stage 6 passed parent review; publication is
+  authorized by the user and recorded in Git history/the remote branch.
 - Active checkout: primary repository, `D:/Codebase/MiniNet`, branch `main`.
 - Workflow exception: the user requested remaining on `main` for now, without
   creating or switching to another worktree. Normal Gitflow rules remain in
@@ -20,16 +22,18 @@ Last updated: 2026-11-29 (Europe/Paris).
 - Stage 3 details: [contract and boundary guide](architecture/contracts.md).
 - Stage 4 details: [Storage/migration/test guide](architecture/storage.md).
 - Stage 5 details: [authentication guide](architecture/authentication.md).
+- Stage 6 details: [deployment guide](architecture/deployment.md).
 - Original assignment and course PDFs: [reference index](references/README.md),
   versioned in `docs/references/` for consultation when requirements are unclear.
 - Delivery sequence and acceptance gates: [implementation plan](IMPLEMENTATION_PLAN.md).
-- Developer setup and actual commands: [root README](../README.md). PostgreSQL
-  runs through `compose.dev.yaml`; full app/database packaging remains Stage 6.
+- Teacher and developer commands: [root README](../README.md). Default
+  `compose.yaml` packages the production app/database/initialization; the separate
+  `compose.dev.yaml` starts the developer database.
 - Stages 1 and 2 were committed/pushed as `68db299` and `467eed8` on `main`.
   Stage 3 has been reviewed and its publication authorized by the user; the
   contracts were pushed as `4732567`. The user has authorized publication of the
   reviewed Stage 4 implementation, pushed as `2bcc1ec`. The user has authorized
-  publication of reviewed Stage 5; Git history and the remote record its commit.
+  publication of reviewed Stage 5, pushed as `043be41`.
 - Publication of this documentation baseline is authorized by the user. Git history
   and the remote branch record the resulting commit and publication state.
 
@@ -42,7 +46,7 @@ Last updated: 2026-11-29 (Europe/Paris).
 | 3 - Contracts | Complete | Framework-independent domain/service/repository contracts; safe transport helpers; typed factory composition; AST boundary checker and negative tests; all checks passed | No Stage 3 gate work remains; implementations and runtime security remain later stages |
 | 4 - Storage | Complete | Six-model Prisma schema/migration; typed repositories; canonical/participant constraints; atomic concurrent writes; scoped keyset cursors; repeatable seed; 74 unit and 11 isolated integration tests; actual restart proof | No Stage 4 gate work remains; business authentication/authorization remains Stage 5+ |
 | 5 - Authentication | Complete | Real UserManager/facade/routes; protected SSR account page; safe cookies/input/origin checks; 109 unit tests, 15 isolated DB tests, 3 Chromium journeys; production app and DB restart proof | No Stage 5 gate work remains; publication authorized |
-| 6 - Reproduction | Pending | Startup target documented | Docker build/Compose, migration/seed initialization, clean-volume verification |
+| 6 - Reproduction | Complete | Pinned multistage images; default Compose initialization/health/volume; clean-source Docker build; 3 Chromium journeys; repeat seed and new-container persistence/session proof; parent review passed | No Stage 6 gate work remains; publication authorized |
 | 7 - Friends | Pending | Design only | Search, mutual friendship operations, FriendLookup, UI and tests |
 | 8 - Posts/feed | Pending | Design only | Three post kinds, friend-only feed, pagination, UI and tests |
 | 9 - Messaging | Pending | Design only | Private conversations, membership enforcement, UI and tests |
@@ -50,9 +54,10 @@ Last updated: 2026-11-29 (Europe/Paris).
 
 ## Next concrete actions
 
-1. Stage 5 has passed parent review; publish the staged change when requested.
-2. Continue with Stage 6 when requested: full-stack Dockerfile/Compose, initialization,
-   fresh-volume startup and restart verification. Social features remain later work.
+1. Stage 5 is published as `043be41`. Review the uncommitted Stage 6 change and
+   publish it when authorized; preserve its acceptance evidence.
+2. Continue with Stage 7 when requested: mutual friend management, safe search,
+   FriendLookup, API/UI, and denial/mutuality tests. Posts/feed and messaging follow.
 3. Preserve the current `main` checkout exception until the user changes it.
 4. Replace planned code/test references with actual evidence as subsequent stages
    are implemented; run a compatible ACME parser if tooling later becomes available.
@@ -74,10 +79,11 @@ Last updated: 2026-11-29 (Europe/Paris).
 - The import checker is an AST/module-graph policy, not a sandbox or whole-program
   proof. It rejects uninspected local code and computed imports; arbitrary package
   internals/eval/loaders and semantic route delegation require review/tests.
-- The pinned Node recommendation is 22.23.5; local checks used the available
-  compatible Node 22.13.0. Other operating systems have not been tested.
-- Full `docker compose up --build` application reproduction is not available until
-  Stage 6. Current `pnpm db:up` starts only the developer database.
+- The pinned Docker Node runtime is 22.23.5; local checks use compatible Node
+  22.13.0. Docker Desktop on Windows ran Linux amd64 containers successfully.
+  ARM images and native Linux/macOS hosts have not been runtime-tested.
+- Full `docker compose up --build` application reproduction now passes the Stage 6
+  gate. Current `pnpm db:up` intentionally starts only the developer database.
 - An earlier worktree exists at `worktrees/feature-architecture-documentation` on
   `feature/architecture-documentation`. Its architecture document was copied into
   the primary checkout; the branch has not been merged and should not be treated
@@ -457,6 +463,88 @@ Last updated: 2026-11-29 (Europe/Paris).
   including Docker production build, migration/seed initialization, fresh-volume
   startup and persistence verification. Stage 6 must record actual outcomes and
   remain uncommitted/unpushed pending parent review and publication authorization.
+
+### 2026-11-29 - Stage 6 packaging started
+
+- Agent / branch / worktree: `stage_6_reproduction`, `main`, primary checkout
+  `D:/Codebase/MiniNet`; no branch/worktree switch, commit, or push.
+- Stage 5 is pushed as `043be41`. Read the project rules, skill, plan, progress,
+  architecture, and existing environment/database/test configuration.
+- Docker Engine 29.9.3 and Compose 5.7.1 are available. Registry inspection verified
+  Node 22.23.5 Bookworm slim and its multi-platform digest; PostgreSQL reuses the
+  existing pinned 17.12 image. Docker startup-order documentation supports health
+  dependencies and successful initialization before application startup.
+- Implementing standalone production web and migration/seed image targets,
+  default Compose with a named demo volume, and no required host Node or .env.
+- Production build and clean-volume acceptance are in progress, not yet verified.
+  Next concrete action: resolve build/runtime issues, exercise authentication and
+  repeat initialization/restarts in a uniquely owned disposable demo project.
+
+### 2026-11-29 - Stage 6 reproduction completed by subagent
+
+- Agent / branch / worktree: `stage_6_reproduction`, `main`, primary checkout
+  `D:/Codebase/MiniNet`; changes remain uncommitted/unpushed for parent review.
+- Added `Dockerfile` and default `compose.yaml`: pinned Node 22.23.5 Debian/glibc
+  and PostgreSQL 17.12 images, frozen pnpm dependencies, generated Prisma client,
+  unprivileged standalone production server, short-lived migration/seed target,
+  health/success dependencies and a persistent named demo volume. No teacher .env,
+  host Node/Postgres or external account is required; only localhost app is exposed.
+- Scoped standalone output to Docker through `MININET_STANDALONE=1`; normal local
+  builds/start remain supported. Initialization directly calls installed Prisma
+  CLI files to avoid pnpm 12 attempting runtime dependency changes in read-only
+  image directories. Expanded `.dockerignore`; preserved developer env untouched.
+  Named the dev Compose default separately and commented its optional project-name
+  override in `.env.example` so fresh setups use distinct demo/dev project names.
+- Added `scripts/test-compose.mjs` / `pnpm test:compose`: clean source copy with
+  no environment/dependencies/build output, default-config checks, real literal
+  startup under a unique project/free localhost port, seeded auth/security checks,
+  three Chromium journeys, repeated initialization, actual app/DB recreation,
+  unchanged data counts/user-ID fingerprint, session retention and logout revocation.
+  Cleanup verifies owned container/volume labels and targets only its random project.
+- Actual passing checks: `docker compose config --quiet`; image registry inspection;
+  frozen Linux install and Prisma generation during image builds; production Docker
+  acceptance exit 0; 3/3 container Chromium journeys; `pnpm lint`; boundary scan
+  (36 files); `pnpm typecheck`; `pnpm format:check`; `pnpm test` (109/109); normal
+  local `pnpm build`. No redundant separate 15-test DB integration rerun; previous
+  Stage 5 evidence remains, and current Docker acceptance applied the real migration
+  and exercised native hashing/Prisma/database I/O in Linux production containers.
+- Initial build failed on a nonexistent `public/` folder; removed that copy because
+  assets are in `app/`. Initial passing acceptance exposed pnpm reconciliation
+  warnings under the unprivileged user; direct CLI invocation fixed them. Final
+  source acceptance passed without these warnings. Final ignored summary log:
+  `output/stage6-compose-acceptance.log` (`FINAL_COMPOSE_EXIT_CODE=0`). Full log and
+  clean fixture use owned project `mininet-compose-test-adb32adc08e04555a44155e74039e17a`.
+- All owned test containers/networks/volumes are removed; `docker compose ls` is
+  empty. Normal built image caches and ignored source/log/screenshot artifacts
+  remain. No broad prune, developer database reset, unrelated process shutdown,
+  branch/worktree creation, commit, or push was performed.
+- Updated teacher-first README, deployment/architecture/traceability/validation,
+  MiniNet skill 1.5.0 and plan/status. Core ports/connectors/business logic, AGENTS,
+  original reference PDFs and all earlier handovers are preserved. Remaining:
+  parent review/publication, Stage 7 friends onward; no full-prototype claim.
+  ARM/native Linux/macOS host runs, ACME parsing and rendered diagrams remain unverified.
+
+### 2026-11-29 - Stage 6 parent review and publication authorization
+
+- Agent / branch / worktree: parent agent, `main`, primary checkout
+  `D:/Codebase/MiniNet`; the explicit user workflow exception remains active.
+- Reviewed Docker stages/native dependencies/unprivileged runtime, startup health
+  and initialization ordering, persistent volume and local defaults, acceptance
+  runner isolation/cleanup, and teacher/developer documentation. No blocking
+  findings or implementation changes were needed.
+- Independently confirmed Dockerfile, Compose, Next config, acceptance script,
+  package manifest and lockfile exactly match the final tested source fixture.
+  Read successful acceptance summary and detailed initialization/recreation logs.
+- Actual additional checks: Compose configuration passed; boundary scan passed
+  for 36 source files; diff whitespace check passed; Compose inventory is empty;
+  fetched remote `main` and confirmed no divergence before committing.
+- Prior full Docker/browser/static/unit/build verification remains recorded above;
+  it was not redundantly rerun. ARM/macOS/native Linux host execution and existing
+  ACME/diagram limitations remain unverified.
+- User authorized push after a successful review and delegation of Stage 7.
+  Next concrete action: subagent implements friend management with safe search,
+  canonical mutual relationships, UI, authorization and two-account verification.
+  Stage 7 must remain uncommitted/unpushed for parent review.
 
 ## Handover entry template
 

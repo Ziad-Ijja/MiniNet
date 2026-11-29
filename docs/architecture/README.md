@@ -1,6 +1,7 @@
 # MiniNet: corrected component-and-connector architecture
 
-Status: Stages 1-5 completed, including the verified authentication vertical slice. UserManager, the authentication facade/HTTP routes, and the
+Status: Stages 1-6 completed, including the verified authentication vertical slice
+and production Docker reproduction. UserManager, the authentication facade/HTTP routes, and the
 protected `/account` page use real Storage. Social components remain planned.
 See [authentication.md](authentication.md) for paths and connector mapping. Parser and architecture-diagram
 rendering limitations are recorded in [validation.md](validation.md).
@@ -337,15 +338,20 @@ Docker Compose runs two long-lived services: the Next.js application and
 PostgreSQL. Logical component boundaries remain inside the application service.
 A short-lived migration/seed service may initialize the database.
 
-Target startup: `docker compose up --build`, followed by opening the documented
-localhost URL. This is a future acceptance target, not a currently available command.
+Startup: `docker compose up --build`, followed by opening `http://localhost:3000`.
+The production Dockerfile/default Compose configuration now implement this path;
+the [deployment guide](deployment.md) maps image targets, startup order, persistent
+state, and the isolated acceptance runner. Fresh-source/empty-volume startup,
+real browser authentication, repeat initialization, and container recreation with
+data/session retention passed on Linux amd64 through Docker Desktop on Windows.
 
-The deliverable must pin dependencies/container versions, wait for database
-readiness, apply migrations, safely seed demo accounts, and persist data across
-restarts. It should require no cloud accounts or manually installed Node/PostgreSQL
-on the teacher's PC. Document Docker/Compose and initial internet requirements,
-startup/shutdown, and a separate destructive reset command. Isolate Compose project
-names, database state, and ports when multiple Git worktrees run concurrently.
+Dependencies/container versions are pinned. Compose waits for database readiness
+and successful committed migrations/repeatable demo seeding before serving the
+web application; data lives in a named volume. No cloud account or manually
+installed Node/PostgreSQL is needed on the teacher's PC. The root README documents
+Docker/Compose and initial internet requirements, startup/shutdown, and a separate
+destructive reset. Isolate Compose project names, database state, and ports when
+multiple Git worktrees run concurrently.
 
 ## 10. Corrections relative to the source drafts
 

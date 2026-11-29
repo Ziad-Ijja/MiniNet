@@ -75,3 +75,40 @@ model, not an ACME language parser or an implementation test suite.
 Stage 1 permits an explicitly recorded parser-validation limitation. Its completed
 gate establishes a coherent design and planned evidence, not a functional social
 prototype. Later implementation evidence is recorded in `docs/PROGRESS.md`.
+
+## Stage 6 production packaging verification (2026-11-29)
+
+- Docker Engine 29.9.3 / Compose 5.7.1 on Windows, Linux amd64 containers.
+  Node 22.23.5 Bookworm slim image tag/digest was verified against the registry;
+  PostgreSQL reuses the existing pinned 17.12 image. Linux native Argon2 hashing
+  and Prisma adapter runtime succeeded through real registration/login.
+- `pnpm test:compose` exited 0 on the final source. Its clean source fixture had
+  no developer `.env`, host dependencies/build output, Git metadata or worktrees.
+  Default config checked localhost:3000 and no published database port; actual
+  startup used the same default Compose file and `docker compose up --build`
+  with a unique project and free localhost port to isolate test state.
+- Production build, empty-volume migration/seed, healthy HTTP/database services,
+  seeded login, guest denial, cross-origin denial, safe DTOs and Secure/HttpOnly/Lax
+  cookies passed. All three existing Chromium journeys passed against the container.
+- Explicitly reran initialization without changing row counts/user identity
+  fingerprint, then recreated both app and database containers while retaining
+  the volume. New container IDs, unchanged data snapshot, same valid session and
+  subsequent logout revocation were checked. The verified owned project/volume
+  were removed; no developer database was reset.
+- `pnpm lint`, `pnpm check:boundaries` (36 source files), `pnpm typecheck`,
+  `pnpm format:check`, `pnpm test` (109/109), and the normal local `pnpm build`
+  passed. Docker-only standalone output leaves the local production workflow
+  supported. Previous Stage 5's separate 15 DB integration tests were not
+  redundantly rerun; this stage verified actual migrations/browser/runtime inside
+  the production images instead.
+- Initial packaging assumed a `public/` folder; the build correctly failed because
+  assets live in `app/`, and the unnecessary copy was removed. An initial passing
+  runtime exposed pnpm dependency-reconciliation permission warnings; initialization
+  now invokes installed Prisma CLI files directly, and final acceptance passed
+  without those warnings. These corrected attempts are not hidden as successes.
+- Ignored evidence: `output/stage6-compose-acceptance.log` ends
+  `FINAL_COMPOSE_EXIT_CODE=0`, with full owned-project log
+  `output/mininet-compose-test-adb32adc08e04555a44155e74039e17a.log`.
+  Fresh source snapshots and normal Docker image/build caches remain available;
+  they are not tracked deliverables. ARM/native Linux/macOS-host execution was
+  not tested. ACME parser and architecture-diagram limitations above remain.

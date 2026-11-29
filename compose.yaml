@@ -1,0 +1,60 @@
+name: mininet-demo
+
+services:
+  db:
+    image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    environment:
+      POSTGRES_USER: mininet
+      POSTGRES_PASSWORD: mininet
+      POSTGRES_DB: mininet
+    volumes:
+      - demo_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    restart: unless-stopped
+
+  initialize:
+    build:
+      context: .
+      target: initialize
+    environment:
+      DATABASE_URL: postgresql://mininet:mininet@db:5432/mininet?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+    init: true
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: application
+    environment:
+      DATABASE_URL: postgresql://mininet:mininet@db:5432/mininet?schema=public
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:${APP_PORT:-3000}}
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    depends_on:
+      initialize:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    init: true
+    restart: unless-stopped
+
+volumes:
+  demo_postgres_data:

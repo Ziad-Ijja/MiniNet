@@ -1,6 +1,6 @@
 ---
 name: mininet-codebase
-version: 1.4.0
+version: 1.5.0
 description: Instructions for an AI coding agent to design, implement, test, and document the MiniNet component-and-connector social-network prototype.
 language: en
 ---
@@ -23,6 +23,10 @@ The dynamic `/account` page enters ApplicationAPI.requireIdentity; `/feed` follo
 in Stage 8. See `docs/architecture/authentication.md`. Business modules may use
 Zod alone as a neutral validator; shared contracts remain dependency free.
 `pnpm test:e2e` and `pnpm test:auth` run the same isolated auth/browser pipeline.
+Stage 6 adds `docker compose up --build` for the production local demo and
+`pnpm test:compose` for clean-source/container-recreation acceptance. See
+`docs/architecture/deployment.md`. Docker alone enables the teacher setup;
+the developer Node/pnpm workflow remains separate.
 
 ## 0. Instructions to the coding agent
 

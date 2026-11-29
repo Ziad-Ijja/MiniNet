@@ -1,8 +1,8 @@
 # MiniNet implementation plan
 
-Status: Stages 1-5 completed. The foundation, typed contracts/composition, import
-boundaries, PostgreSQL Storage, and authentication vertical slice run. Stage 6
-container packaging is next; social services remain planned. Evidence is recorded in
+Status: Stages 1-6 completed. The foundation, typed contracts/composition, import
+boundaries, PostgreSQL Storage, authentication vertical slice, and Docker
+reproduction run. Stage 7 friend management is next; social services remain planned. Evidence is recorded in
 [architecture/validation.md](architecture/validation.md) and [PROGRESS.md](PROGRESS.md).
 
 Architecture reference: [corrected C&C architecture](architecture/README.md).
@@ -43,7 +43,7 @@ explicitly document the remaining gap before building dependent work.
 | 3 | Domain ports, component wiring, boundary enforcement | 2 | Complete |
 | 4 | Migrated database and working Storage | 3 | Complete |
 | 5 | Complete authentication vertical slice | 4 | Complete |
-| 6 | Reproducible containerized application | 5 | Pending |
+| 6 | Reproducible containerized application | 5 | Complete |
 | 7 | Complete mutual friend management | 5, 6 | Pending |
 | 8 | Publications and friends' feed | 7 | Pending |
 | 9 | Private messaging | 5, 6; follows 8 for delivery order | Pending |

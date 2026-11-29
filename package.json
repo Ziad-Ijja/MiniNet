@@ -25,7 +25,8 @@
     "db:seed": "prisma db seed",
     "test:integration": "node scripts/test-storage.mjs",
     "test:auth": "node scripts/test-storage.mjs --auth",
-    "test:e2e": "node scripts/test-storage.mjs --auth"
+    "test:e2e": "node scripts/test-storage.mjs --auth",
+    "test:compose": "node scripts/test-compose.mjs"
   },
   "dependencies": {
     "@node-rs/argon2": "2.2.2",

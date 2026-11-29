@@ -4,8 +4,9 @@ A university architecture project: a small social network built as a modular
 monolith with explicit components and connectors.
 
 **Current scope:** architecture, application foundation, PostgreSQL Storage, and
-registration/login/session/logout with a protected account page. Social features
-and full-stack Docker packaging follow in later stages. See [progress](docs/PROGRESS.md) and the
+registration/login/session/logout with a protected account page, packaged with
+PostgreSQL for a local Docker demonstration. Social features follow in later stages.
+See [progress](docs/PROGRESS.md) and the
 [implementation plan](docs/IMPLEMENTATION_PLAN.md) for delivery status.
 
 ## Architecture
@@ -28,6 +29,78 @@ The [Storage guide](docs/architecture/storage.md) covers migrations, transaction
 guarantees, cursor semantics, server-only ownership, and isolated tests.
 The [authentication guide](docs/architecture/authentication.md) covers session
 security, HTTP routes, protected rendering, and browser verification.
+
+## Run the demonstration (teacher setup)
+
+Install and start Docker with Compose v2 or newer, using Linux containers
+(Docker Desktop on Windows/macOS). Allow internet access for the first build.
+From a fresh checkout, run:
+
+```sh
+docker compose up --build
+```
+
+Open [localhost:3000](http://localhost:3000) after the application is healthy.
+No Node.js, pnpm, PostgreSQL installation, `.env` file, or cloud account is needed.
+Keep the terminal running; the first build downloads the pinned images and locked
+dependencies. Startup waits for PostgreSQL, applies committed migrations, and
+seeds the demonstration accounts before serving the production application.
+Two services remain running: `app` and `db`; `initialize` exits successfully.
+
+Sign in at `/login` using **alice@mininet.example.test**,
+**bob@mininet.example.test**, or **carol@mininet.example.test**, all with password
+**MiniNet-demo-2026!**. These are public local demonstration accounts. You can also
+register a new account. Friends, feed, and messaging screens follow in later stages.
+
+Ctrl+C stops the attached services. To start again, use the same startup command.
+For background execution, status, logs, and shutdown while preserving data:
+
+```sh
+docker compose up --build --detach
+docker compose ps --all
+docker compose logs --tail 100 app initialize db
+docker compose down
+```
+
+The named `demo_postgres_data` volume preserves accounts, sessions, and seeded
+data across shutdown/recreation. Initialization is repeatable and does not reset
+tables or replace existing passwords. PostgreSQL has no published host port;
+only the application is published on loopback. Use the exact `localhost` URL so
+the browser origin matches `APP_ORIGIN`. Production cookies remain Secure and
+HttpOnly; use a browser supporting Secure cookies on localhost (verified in Chromium).
+For a non-local deployment, HTTPS and deployment configuration are needed.
+
+For a different local port, set `APP_PORT` before starting, for example:
+
+```powershell
+$env:APP_PORT = "3001"
+docker compose up --build
+```
+
+```sh
+APP_PORT=3001 docker compose up --build
+```
+
+Then open `http://localhost:3001`. The default allowed origin follows `APP_PORT`.
+If an existing developer `.env` or environment sets `APP_ORIGIN`, update it to the
+same origin or remove that override. `COMPOSE_PROJECT_NAME` overrides the default
+`mininet-demo` project name; use a unique value and port for each concurrent demo.
+These Docker defaults are independent of the developer `DATABASE_URL` and
+`POSTGRES_*` variables: the demo uses its own database on the private Compose network.
+
+### Destructive demonstration reset
+
+This permanently deletes **this Compose project's demonstration database**.
+Do this only when deliberately discarding its accounts and messages, never as
+part of normal startup or verification:
+
+```sh
+docker compose down --volumes
+docker compose up --build
+```
+
+See the [deployment guide](docs/architecture/deployment.md) for image targets,
+startup ordering, isolation, and the reproducibility acceptance check.
 
 ## Developer prerequisites
 
@@ -120,6 +193,7 @@ pnpm test
 pnpm test:integration
 pnpm exec playwright install chromium
 pnpm test:e2e
+pnpm test:compose
 pnpm build
 pnpm start
 ```
@@ -140,6 +214,12 @@ loopback port, verify HTTP security and sessions across a real app restart, and
 run Chromium registration/login/protected-page/logout checks. Neither targets
 the developer database. Run either alias once; the browser requires the Chromium
 installation above. Screenshots and transient reports stay in ignored `output/`.
+`test:compose` copies Git-tracked/unignored source into an ignored clean fixture
+without `.env`, dependencies, or build output. It runs the teacher's startup
+command under a unique project/free port, verifies seeded login and Chromium,
+reruns initialization, recreates the containers with the same volume, and checks
+data/session persistence and logout. It removes only its verified disposable
+project/volume. It requires Docker and the local Playwright Chromium installation.
 Reviewed source documentation is excluded from bulk formatting.
 Build and type generation share `.next` output: run those commands sequentially.
 
@@ -164,13 +244,6 @@ creates one friendship, text/image/link posts, and a private message. These are
 public demonstration credentials, never real accounts. Sign in at `/login`.
 The image reference uses the app's existing localhost:3000 icon;
 adjust it if using a different demo origin. No sessions are seeded.
-
-## Teacher reproduction target
-
-Stage 6 will package the application and database so a fresh checkout starts with
-`docker compose up --build`, including migrations and repeatable demo seeding.
-**That full-stack command is not available yet.** The current `compose.dev.yaml`
-starts only the developer database; the application runs with pnpm as above.
 
 ### Destructive local database reset
 
@@ -205,6 +278,8 @@ tests/e2e/                     Isolated production Chromium authentication journ
 docs/                          Architecture, sources, implementation plan, progress
 compose.dev.yaml               Local PostgreSQL service
 compose.test.yaml              Runner-owned disposable integration database
+compose.yaml                   Production demonstration app/database/initialization
+Dockerfile                     Pinned multistage web and initialization images
 ```
 
 Business contracts/composition, Storage, UserManager, and authentication are

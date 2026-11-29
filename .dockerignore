@@ -14,3 +14,7 @@ test-results
 !.env.example
 *.log
 *.tsbuildinfo
+docs
+tests
+AGENTS.md
+MiniNet-SKILL.md

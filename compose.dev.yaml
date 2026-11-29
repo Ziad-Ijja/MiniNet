@@ -1,4 +1,5 @@
-# Stage 2 developer database only. Full app packaging is planned for Stage 6.
+# Developer database only. compose.yaml packages the teacher demonstration.
+name: mininet-dev
 services:
   db:
     image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
