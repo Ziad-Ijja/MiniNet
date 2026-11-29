@@ -1,0 +1,108 @@
+
+@startuml MiniNet
+title MiniNet - Component Architecture
+
+left to right direction
+
+skinparam componentStyle uml2
+skinparam packageStyle rectangle
+skinparam nodesep 70
+skinparam defaultTextAlignment center
+
+skinparam package {
+    BackgroundColor #F4F6F8
+    BorderColor #8292A5
+}
+
+skinparam component {
+    BackgroundColor White
+    BorderColor #526579
+}
+
+' ==============================================
+' CLIENT
+' ==============================================
+
+package "Client Layer" {
+    component "WebClient" as WebClient
+}
+
+' ==============================================
+' APPLICATION
+' ==============================================
+
+package "Application Layer" {
+    component "ApplicationAPI" as API
+}
+
+' ==============================================
+' BUSINESS
+' ==============================================
+
+package "Business Layer" {
+
+    together {
+        component "UserManager" as UserManager
+        component "PostManager" as PostManager
+        component "FriendManager" as FriendManager
+        component "MessageService" as MessageService
+    }
+}
+
+' ==============================================
+' SHARED INTERFACES
+' ==============================================
+
+interface "Repository" as IRepository
+interface "FriendLookup" as IFriendLookup
+
+' ==============================================
+' PERSISTENCE
+' ==============================================
+
+package "Persistence Layer" {
+    component "Storage" as Storage
+}
+
+database "PostgreSQL" as PostgreSQL
+
+' ==============================================
+' HTTP COMMUNICATION
+' ==============================================
+
+WebClient --> API : REST / HTTP
+
+' ==============================================
+' APPLICATION CALLS
+' ==============================================
+
+API --> UserManager : UserCall
+API --> PostManager : PostCall
+API --> FriendManager : FriendCall
+API --> MessageService : MessageCall
+
+' ==============================================
+' BUSINESS COMMUNICATION
+' ==============================================
+
+PostManager ..> IFriendLookup : FriendLookupCall
+FriendManager - IFriendLookup : provides
+
+' ==============================================
+' REPOSITORY ACCESS
+' ==============================================
+
+UserManager ..> IRepository : RepoUser
+PostManager ..> IRepository : RepoPost
+FriendManager ..> IRepository : RepoFriend
+MessageService ..> IRepository : RepoMessage
+
+Storage - IRepository : provides
+
+' ==============================================
+' DATABASE ACCESS
+' ==============================================
+
+Storage --> PostgreSQL : DatabaseConnector\nSQL / Prisma
+
+@enduml
