@@ -4,11 +4,11 @@ Last updated: 2026-11-29 (Europe/Paris).
 
 ## Current state
 
-- Phase: Stages 1-7 complete. Real registration/login/session/logout and the
-  server-protected account page run against Storage, including production Docker
-  startup and persistent demo data. Stage 7 mutual friends/search is complete
-  and passed parent review; publication is authorized by the user. Stage 8 posts/feed is next and
-  messaging remains planned. Stage 6 is pushed as `8cd333c`.
+- Phase: Stages 1-8 complete. Authentication, mutual friends/search, publications
+  and friend-only pagination run against Storage, including production Docker
+  startup and persistent demo data. Stage 7 is pushed as `b5af5c8`; Stage 8 is
+  reviewed and publication authorized under the user's continued staged workflow.
+  Stage 9 private messaging is next.
 - Active checkout: primary repository, `D:/Codebase/MiniNet`, branch `main`.
 - Workflow exception: the user requested remaining on `main` for now, without
   creating or switching to another worktree. Normal Gitflow rules remain in
@@ -24,6 +24,7 @@ Last updated: 2026-11-29 (Europe/Paris).
 - Stage 5 details: [authentication guide](architecture/authentication.md).
 - Stage 6 details: [deployment guide](architecture/deployment.md).
 - Stage 7 details: [friend management guide](architecture/friends.md).
+- Stage 8 details: [posts and feed guide](architecture/posts-feed.md).
 - Original assignment and course PDFs: [reference index](references/README.md),
   versioned in `docs/references/` for consultation when requirements are unclear.
 - Delivery sequence and acceptance gates: [implementation plan](IMPLEMENTATION_PLAN.md).
@@ -49,16 +50,15 @@ Last updated: 2026-11-29 (Europe/Paris).
 | 5 - Authentication | Complete | Real UserManager/facade/routes; protected SSR account page; safe cookies/input/origin checks; 109 unit tests, 15 isolated DB tests, 3 Chromium journeys; production app and DB restart proof | No Stage 5 gate work remains; publication authorized |
 | 6 - Reproduction | Complete | Pinned multistage images; default Compose initialization/health/volume; clean-source Docker build; 3 Chromium journeys; repeat seed and new-container persistence/session proof; parent review passed | No Stage 6 gate work remains; publication authorized |
 | 7 - Friends | Complete | Real FriendManager and partial composition; safe search/friend routes; protected UI; 128 unit, 21 DB and 4 container browser tests; production build, startup/recreation/session persistence; parent review passed | No Stage 7 gate work remains; publication authorized |
-| 8 - Posts/feed | Pending | Design only | Three post kinds, friend-only feed, pagination, UI and tests |
+| 8 - Posts/feed | Complete | Real PostManager through narrow FriendLookup; strict authenticated routes; protected composer/feed; 167 unit, 26 DB and 5 production-container browser tests; actual recreation/session persistence | Parent review/publication; no Stage 8 gate work remains |
 | 9 - Messaging | Pending | Design only | Private conversations, membership enforcement, UI and tests |
 | 10 - Submission | Pending | Deliverable expectations documented | Full checks, clean installation, final report, demo script and traceability audit |
 
 ## Next concrete actions
 
-1. Stage 6 is published as `8cd333c`. Review the uncommitted Stage 7 change and
-   publish it when authorized; preserve its acceptance evidence.
-2. Continue with Stage 8 when requested: publications and friend-only feed through
-   PostManager and narrow FriendLookup. Messaging follows in Stage 9.
+1. Stage 8 passed parent review; Git history and the remote branch record its
+   publication. Preserve the recorded acceptance evidence.
+2. Continue with the authorized Stage 9 delegation: private messages and participant privacy.
 3. Preserve the current `main` checkout exception until the user changes it.
 4. Replace planned code/test references with actual evidence as subsequent stages
    are implemented; run a compatible ACME parser if tooling later becomes available.
@@ -76,8 +76,9 @@ Last updated: 2026-11-29 (Europe/Paris).
   `/account` journey. Production HTTP/Chromium tests verify identity/session
   boundaries. Real PostgreSQL tests verify hashes, constraints, mapping, transactions,
   scoped ordering, seed idempotency, and app/database restart persistence. Stage 7
-  adds real FriendManager and friend/search HTTP/browser authorization. Posts/feed
-  and message business services/resource authorization remain later stages.
+  adds real FriendManager and friend/search HTTP/browser authorization. Stage 8
+  adds PostManager and real friend-only feed isolation/pagination. Message business
+  service/resource authorization remains Stage 9.
 - The import checker is an AST/module-graph policy, not a sandbox or whole-program
   proof. It rejects uninspected local code and computed imports; arbitrary package
   internals/eval/loaders and semantic route delegation require review/tests.
@@ -620,6 +621,87 @@ Last updated: 2026-11-29 (Europe/Paris).
 - User authorized pushing all reviewed new updates. Git history and the remote
   branch record the resulting commit. Stage 8 posts/feed remains pending; no
   additional stage implementation or delegation is part of this request.
+
+### 2026-11-29 - Stage 8 implementation started
+
+- Agent / branch / worktree: `stage_8_posts_feed`, `main`, primary checkout
+  `D:/Codebase/MiniNet`; user exception retained, no commit/push or branch switch.
+- Stage 7 is published as `b5af5c8`. Read project rules/skill, architecture,
+  plan/progress and existing Storage/authentication/friendship contracts.
+- Implementing PostManager with Storage posts and the narrow FriendLookup only;
+  existing feed cursor scopes and native post checks remain the persistence basis.
+- UI preserves rose/navy tokens, Trebuchet/Segoe type, left-aligned readable
+  content and mobile wrapping: composer before a simple chronological feed.
+  Loading/errors and load-more use accessible visible feedback. Applied
+  frontend-design/UI-UX guidance without adding a visual framework.
+- Next: implement and verify all three post kinds and A/B/C friend-feed isolation.
+  Stage 8 gate is not yet satisfied.
+
+### 2026-11-29 - Stage 8 publications and friend feed completed by subagent
+
+- Agent / branch / worktree: `stage_8_posts_feed`, `main`, primary checkout
+  `D:/Codebase/MiniNet`; all changes remain uncommitted/unpushed for parent review.
+- Implemented `src/components/post-manager/post-manager.ts` with domain validation
+  for TEXT/IMAGE/LINK and fresh FriendLookup on every bounded feed page. Only
+  Storage.posts and a projected getFriendIds interface are injected. Existing
+  canonical friendships, feed author scopes/anchor checks and SQL constraints
+  remain unchanged; no additional component, connector or architectural port.
+- Added strict PostRequests facade/HTTP adapters and thin `/api/posts` and
+  `/api/feed` routes. Caller identity comes from the validated session; forged
+  author fields, extra/duplicate queries, invalid URLs/pages and cross-origin
+  mutations are denied. Public author mapping and no-store responses preserved.
+- Protected `/feed` and `FeedPanel` provide all-kind composer, safe text/media,
+  author/timestamp, empty/loading/error states, refresh and load-more. Own posts
+  are intentionally absent from one's own friends' feed. Old scoped cursors after
+  membership changes clear stale pages and offer refresh. Login now lands on
+  `/feed`; account/friends navigation and previous authentication tests adapted.
+- Team policy choices: 500-character trimmed text/caption and 2048-character
+  absolute HTTP(S) URL, no credentials/whitespace/control characters. Assignment
+  reference: `docs/references/Projet ASA 2026- MiniNet.pdf`, page 1, EF-02/EF-03
+  function descriptions, as indexed in traceability. No new assignment
+  interpretation; uploads, direct post lookup/deletion and realtime remain out.
+- Actual passing checks: lint, typecheck, formatting, 167 unit tests, 50-file
+  boundary scan, 26 isolated PostgreSQL tests, local production build, final
+  production Docker acceptance and all five Chromium journeys. Tests prove
+  all three kinds, A/B/C isolation, tied pagination, own-post exclusion, removal
+  invalidating old cursors, forged author/guest/revoked-session denial and safe
+  output. 375px overflow passed; desktop/mobile screenshots visually inspected.
+- PostgreSQL restart retained 56 users and all domain counts/fingerprint.
+  Docker migration/repeat seed and actual app/DB recreation retained state and
+  session; logout revoked it. Ignored logs: `output/stage8-integration.log`,
+  `output/stage8-compose-acceptance.log`, `output/stage8-local-build.log`, each
+  final exit 0. Final Docker fixture/log project:
+  `mininet-compose-test-fffb8955b59844459e0e3dd7b9928fd0`.
+- Initial DB attempt failed because Docker was stopped. Normal Desktop start
+  recovered it; failed project `mininet-test-1e8d9d4a39974c1f91614078982cd3a2`
+  had no containers/volumes. Successful isolated project
+  `mininet-test-403b47845615465eb59e790e6e7e18bc` and final Docker project were
+  cleaned with ownership safeguards; Compose inventory is empty. No reset/prune,
+  WSL shutdown, unrelated process kill or developer database change.
+- Updated README, MiniNet skill 1.7.0, plan/status, posts/feed guide, contracts,
+  architecture/auth/friends guides, traceability and validation. Original PDFs,
+  AGENTS, ADL, dependency lock, schema/migration and earlier handovers preserved.
+- Remaining: parent review/publication, Stage 9 private messaging, then Stage 10
+  final audit/report/demo. Existing ACME/diagram and alternative-host limitations
+  remain; no claim of full prototype completion.
+
+### 2026-11-29 - Stage 8 parent review and continued workflow
+
+- Agent / branch / worktree: parent agent, `main`, primary checkout
+  `D:/Codebase/MiniNet`; explicit main-checkout exception remains active.
+- User requested continuing the staged implementation/publication/delegation
+  workflow. Reviewed PostManager validation and narrow FriendLookup injection,
+  authenticated facade/routes, safe feed/composer rendering, keyset isolation
+  and friendship-removal tests. No blocking findings or code edits needed.
+- Independently confirmed all 58 application/browser/packaging files match the
+  passing final Docker fixture. Confirmed exit-0 Docker/integration evidence,
+  26 DB tests and five browser journeys in logs. Prior 167-unit/static/build
+  evidence remains recorded above; no redundant full pipeline rerun.
+- Additional checks passed: 50-file boundary scan, Compose configuration and diff
+  whitespace. Docker inventory is empty; fetched origin/main and confirmed no
+  divergence. Rules, references, ADL, Prisma files and lockfile are unchanged.
+- Publish reviewed Stage 8, then delegate Stage 9 messaging. Keep Stage 9 changes
+  uncommitted/unpushed for parent review; Stage 10 final audit/report/demo remains.
 
 ## Handover entry template
 

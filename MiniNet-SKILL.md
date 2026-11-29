@@ -1,6 +1,6 @@
 ---
 name: mininet-codebase
-version: 1.6.0
+version: 1.7.0
 description: Instructions for an AI coding agent to design, implement, test, and document the MiniNet component-and-connector social-network prototype.
 language: en
 ---
@@ -16,13 +16,16 @@ assignment/course PDFs are in `docs/references/`. Team technology choices and
 supporting features below are not additional assignment requirements. All code
 examples and proposed paths are design targets until actually implemented.
 
-Current implementation: Storage, authentication and friendship slices use real adapters.
-Runtime `composeFriends` assembles UserManager, FriendManager and FriendRequests;
-`composeAuthentication` remains the auth-only factory helper. Never invent successful
-post/message-service placeholders to instantiate HttpRequests. See
+Current implementation: Storage, authentication, friendship and publication slices use real adapters.
+Runtime `composePosts` assembles UserManager, FriendManager and PostManager with
+PostRequests. PostManager receives only Storage.posts and a narrow FriendLookup.
+`composeAuthentication` and `composeFriends` remain subset factory helpers. Never
+invent successful MessageService placeholders to instantiate HttpRequests. See
 `docs/architecture/friends.md` for friend/search routes and ownership.
-The dynamic `/account` page enters ApplicationAPI.requireIdentity; `/feed` follows
-in Stage 8. See `docs/architecture/authentication.md`. Business modules may use
+Dynamic `/account`, `/friends` and `/feed` pages enter ApplicationAPI.requireIdentity;
+login now lands on `/feed`. See `docs/architecture/posts-feed.md` for the three
+post kinds, 500-character text/caption and 2048-character HTTP(S) reference limits,
+friend-only pagination and safe media rendering. Business modules may use
 Zod alone as a neutral validator; shared contracts remain dependency free.
 `pnpm test:e2e` and `pnpm test:auth` run the same isolated auth/browser pipeline.
 Stage 6 adds `docker compose up --build` for the production local demo and

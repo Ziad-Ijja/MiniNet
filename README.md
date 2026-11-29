@@ -4,9 +4,9 @@ A university architecture project: a small social network built as a modular
 monolith with explicit components and connectors.
 
 **Current scope:** architecture, application foundation, PostgreSQL Storage, and
-registration/login/session/logout with a protected account page and mutual friend
-management, packaged with
-PostgreSQL for a local Docker demonstration. Posts/feed and messaging follow in later stages.
+registration/login/session/logout, mutual friend management, and publications with
+a friend-only feed, packaged with PostgreSQL for a local Docker demonstration.
+Private messaging follows in Stage 9.
 See [progress](docs/PROGRESS.md) and the
 [implementation plan](docs/IMPLEMENTATION_PLAN.md) for delivery status.
 
@@ -30,6 +30,8 @@ The [Storage guide](docs/architecture/storage.md) covers migrations, transaction
 guarantees, cursor semantics, server-only ownership, and isolated tests.
 The [authentication guide](docs/architecture/authentication.md) covers session
 security, HTTP routes, protected rendering, and browser verification.
+The [posts/feed guide](docs/architecture/posts-feed.md) covers all post kinds,
+friend-only pagination and the narrow FriendLookup connection.
 
 ## Run the demonstration (teacher setup)
 
@@ -51,9 +53,13 @@ Two services remain running: `app` and `db`; `initialize` exits successfully.
 Sign in at `/login` using **alice@mininet.example.test**,
 **bob@mininet.example.test**, or **carol@mininet.example.test**, all with password
 **MiniNet-demo-2026!**. These are public local demonstration accounts. You can also
-register a new account. From your account, open **Manage friends** to search by name
+register a new account. Login opens `/feed`. Open **Manage friends** to search by name
 or username and add/remove mutual friendships. Use **Refresh friends** or reload to
-see changes made in another account. Feed and messaging follow in later stages.
+see changes made in another account. Publish text, an image URL or a link on the
+feed page; friends see it after refresh. Your feed shows friends' posts, including
+the Alice/Bob demo connection, and excludes your own posts. Text/captions allow
+500 characters; image/link addresses must use HTTP(S), up to 2048 characters.
+Use **Load more** for older updates. Messaging follows in Stage 9.
 
 Ctrl+C stops the attached services. To start again, use the same startup command.
 For background execution, status, logs, and shutdown while preserving data:
@@ -168,7 +174,7 @@ Open [localhost:3000](http://localhost:3000). The page uses local fonts and asse
 so building or rendering it does not fetch fonts/images from an external service.
 The landing page can run without the database container, but `.env` is still
 required for server environment validation.
-Use `/register` to create an account, `/login` to sign in, and `/account` to see
+Use `/register` to create an account, `/login` to sign in and open `/feed`, and `/account` to see
 your server-validated identity and log out. `APP_ORIGIN` must exactly match the
 browser origin, including hostname and port, for state-changing requests.
 
@@ -277,8 +283,8 @@ src/infrastructure/database/   Server-only Prisma PostgreSQL adapter
 prisma/                        Schema, committed migrations, repeatable demo seed
 scripts/check-boundaries.mjs   TypeScript AST dependency-policy checker
 tests/unit/                    Configuration, composition, transport, boundary fixtures
-tests/integration/             Real PostgreSQL repository, authentication and friend verification
-tests/e2e/                     Isolated production Chromium authentication/friend journeys
+tests/integration/             Real PostgreSQL repository/auth/friend/post/feed verification
+tests/e2e/                     Production Chromium authentication/friend/feed journeys
 docs/                          Architecture, sources, implementation plan, progress
 compose.dev.yaml               Local PostgreSQL service
 compose.test.yaml              Runner-owned disposable integration database
@@ -286,6 +292,6 @@ compose.yaml                   Production demonstration app/database/initializat
 Dockerfile                     Pinned multistage web and initialization images
 ```
 
-Business contracts/composition, Storage, UserManager, authentication and FriendManager
-are implemented; posts/feed and messaging follow the staged plan.
+Business contracts/composition, Storage, UserManager, FriendManager and PostManager
+are implemented. Messaging follows in Stage 9.
 Keep code and traceability documentation synchronized as those layers are added.

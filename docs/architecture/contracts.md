@@ -3,8 +3,9 @@
 Status: Stage 3 established these contracts and checks. Stage 4 implemented
 Storage; Stage 5 adds the real authentication slice described in
 [authentication.md](authentication.md). Stage 7's FriendRequests facade and
-FriendManager implementation are described in [friends.md](friends.md); post and
-message implementations remain planned.
+FriendManager implementation are described in [friends.md](friends.md). Stage 8's
+PostRequests/PostManager and narrow FriendLookup feed are described in
+[posts-feed.md](posts-feed.md); message implementation remains planned.
 
 ## Provided and required ports
 
@@ -40,7 +41,8 @@ not a caller-supplied actor ID. The authentication facade calls
 `AuthenticatedActor` result. Target friend/recipient/post/conversation IDs identify
 resources; they never establish caller identity. TypeScript shapes are not runtime
 security. Stage 5 implements session
-validation; social resource membership checks remain with later business stages.
+validation; friend and feed membership rules belong to their implemented business
+components. Private message authorization remains Stage 9.
 
 `HttpRequests` names the internal facade side of the architectural HTTP boundary;
 it is not a JSON wire schema. In particular, `authenticate` returns an internal
@@ -53,7 +55,8 @@ type exports. Stored account/session and issuance contracts remain server-only.
 Server-rendered protected-page checks enter through `requireIdentity(context)`
 on this facade contract. They do not call UserManager, Storage, or Prisma directly.
 Stage 5 implements this entry for the dynamic `/account` page; Stage 7 reuses it
-for `/friends`, whose feature reads/mutations use HTTP. It resolves identity
+for `/friends`; Stage 8 does the same for `/feed`. Feature reads/mutations use
+HTTP. It resolves identity
 on every server request and redirects unauthenticated visitors before rendering.
 
 The authentication transport adapter validates incoming JSON/query shapes and delegates
@@ -106,6 +109,14 @@ services are module scoped; only the development database client/pool is globall
 cached for HMR. Test-only fakes prove wiring and throw on unexpected calls.
 
 ## Automated boundary checks
+
+Stage 8 runtime uses `composePosts`, which assembles real UserManager,
+FriendManager and PostManager and returns PostRequests (auth/friends/posts only).
+It projects only `getFriendIds` into PostManager and only `posts` from Storage.
+Earlier subset factories remain useful for tests; no MessageService stub is wired.
+PostRequests.createPost accepts unknown transport input and returns a safe PostDto;
+getFeed normalizes bounded PageRequest before calling PostServices. See
+[posts-feed.md](posts-feed.md) for runtime validation and connector mapping.
 
 Run `pnpm check:boundaries`. `scripts/check-boundaries.mjs` uses the installed
 TypeScript compiler AST and module resolver to inspect source in `app/`, `src/`,

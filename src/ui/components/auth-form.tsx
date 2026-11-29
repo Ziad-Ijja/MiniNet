@@ -61,7 +61,7 @@ export function AuthForm({ mode }: { mode: "register" | "login" }) {
       }
       // Full navigation discards any previous protected client route state.
       window.location.replace(
-        mode === "register" ? "/login?registered=1" : "/account",
+        mode === "register" ? "/login?registered=1" : "/feed",
       );
     } catch {
       fail("We could not connect. Please try again.");

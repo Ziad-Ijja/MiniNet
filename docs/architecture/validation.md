@@ -141,3 +141,37 @@ prototype. Later implementation evidence is recorded in `docs/PROGRESS.md`.
 - No new schema/migration, architecture ports/connectors or dependency versions
   were introduced. ACME/diagram and non-amd64/non-Windows-host limitations remain.
   Posts/feed and messaging are not implemented by this stage.
+
+## Stage 8 publications/feed verification (2026-11-29)
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, boundary scan (50 source
+  files), `pnpm test` (167/167), local production build and diff checks passed.
+- `pnpm test:integration` passed 26 real PostgreSQL tests: existing 21 plus five
+  post/feed cases. They verify all kinds, safe authors, invalid writes, own/unrelated
+  exclusion, tied timestamp/UUID keyset ordering, bounded pages, fresh friendship
+  lookup, cursor-scope invalidation after removal, and session/author spoof denial.
+  Actual database restart retained 56 users and unchanged domain counts/fingerprint.
+- Production Docker acceptance passed with all five Chromium journeys, including
+  A publishing three kinds, friend B reading/paginating, unrelated C excluded,
+  literal script text rendered safely, safe links, self-feed exclusion and revoked
+  feed membership. Desktop/mobile screenshots were visually inspected; 375px
+  overflow check passed. Login now lands on `/feed`; previous auth tests retain
+  their account-page/cookie/no-JS coverage through explicit account navigation.
+- The final Docker run followed a landing-copy correction and screenshot focus
+  normalization. It rebuilt current source and passed fresh-volume startup,
+  migrations/native dependencies, repeat seed, app/DB recreation, unchanged state,
+  retained session, and logout revocation. No implementation acceptance failed.
+- The initial integration attempt could not reach Docker's absent engine pipe.
+  Normal `docker desktop start` recovered it; inspection confirmed the failed
+  random project had no containers/volumes. No reset/prune/WSL shutdown was used.
+- Ignored evidence: `output/stage8-integration.log` ends
+  `FINAL_INTEGRATION_EXIT_CODE=0`; `output/stage8-compose-acceptance.log` ends
+  `FINAL_COMPOSE_EXIT_CODE=0`; local build log ends `FINAL_BUILD_EXIT_CODE=0`.
+  Final Docker project: `mininet-compose-test-fffb8955b59844459e0e3dd7b9928fd0`;
+  isolated DB project: `mininet-test-403b47845615465eb59e790e6e7e18bc`.
+- Owned containers/networks/volumes were removed, leaving normal image caches and
+  ignored source/log/screenshot artifacts. No developer database was reset. The
+  existing rules/PDFs/ADL/ports/schema/migrations/lockfile remain unchanged; new
+  partial PostRequests does not introduce an architectural component or port.
+  MessageService, full-prototype final audit, ACME parser/diagram rendering and
+  ARM/macOS/native Linux host execution remain separate, unverified gates.

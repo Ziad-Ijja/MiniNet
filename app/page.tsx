@@ -131,8 +131,8 @@ export default function Home() {
             ))}
           </ul>
           <p className="mt-10 max-w-2xl text-sm leading-relaxed text-muted">
-            MiniNet is taking shape. Accounts are ready; sharing, your friend
-            feed, and private messaging are coming in future updates.
+            Accounts, friendships and sharing are ready. Catch up in your
+            friends’ feed; private messaging is coming in a future update.
           </p>
         </section>
       </main>

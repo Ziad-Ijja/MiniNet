@@ -1,9 +1,9 @@
 # MiniNet implementation plan
 
-Status: Stages 1-7 completed. The foundation, typed contracts/composition, import
+Status: Stages 1-8 completed. The foundation, typed contracts/composition, import
 boundaries, PostgreSQL Storage, authentication vertical slice, and Docker
-reproduction and mutual friend management run. Stage 8 publications/friend feed is
-next; messaging remains planned. Evidence is recorded in
+reproduction, mutual friend management, publications and friend-only feed run.
+Stage 9 private messaging is next. Evidence is recorded in
 [architecture/validation.md](architecture/validation.md) and [PROGRESS.md](PROGRESS.md).
 
 Architecture reference: [corrected C&C architecture](architecture/README.md).
@@ -46,7 +46,7 @@ explicitly document the remaining gap before building dependent work.
 | 5 | Complete authentication vertical slice | 4 | Complete |
 | 6 | Reproducible containerized application | 5 | Complete |
 | 7 | Complete mutual friend management | 5, 6 | Complete |
-| 8 | Publications and friends' feed | 7 | Pending |
+| 8 | Publications and friends' feed | 7 | Complete |
 | 9 | Private messaging | 5, 6; follows 8 for delivery order | Pending |
 | 10 | Submission verification, report, and demonstration | 1-9 | Pending |
 
@@ -228,6 +228,12 @@ Deliverables:
 
 Completion gate: account A publishes; friend B sees the post; unrelated account C
 does not see it in the feed. Removing the friendship changes subsequent feed reads.
+
+Stage 8 evidence (2026-11-29): real PostManager through narrow FriendLookup;
+strict authenticated post/feed routes, protected composer/feed and bounded keysets.
+167 unit tests, 26 real PostgreSQL tests and five production-container Chromium
+journeys passed, including three post kinds, tied ordering, A/B/C isolation and
+friend-removal cursor invalidation. See [posts/feed guide](architecture/posts-feed.md).
 
 ## Stage 9 - Deliver private conversations (EF-04)
 

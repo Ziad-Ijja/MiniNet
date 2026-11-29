@@ -38,7 +38,7 @@ test("two accounts share mutual add/remove with safe authenticated HTTP", async 
       await page.getByLabel("Email", { exact: true }).fill(inputs[i].email);
       await page.getByLabel(/^Password/).fill(password);
       await page.getByRole("button", { name: "Log in", exact: true }).click();
-      await expect(page).toHaveURL(/\/account$/);
+      await expect(page).toHaveURL(/\/feed$/);
       await page.getByRole("link", { name: "Manage friends" }).click();
       await expect(
         page.getByRole("heading", { name: "Your friends (0)" }),

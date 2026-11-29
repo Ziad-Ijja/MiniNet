@@ -21,6 +21,8 @@ test("maximum-length unbroken identity stays within the mobile page", async ({
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel(/^Password/).fill("Long-name-fixture-password!");
   await page.getByRole("button", { name: "Log in", exact: true }).click();
+  await expect(page).toHaveURL(/\/feed$/);
+  await page.getByRole("link", { name: "Your account", exact: true }).click();
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     `Hello, ${name}.`,
@@ -72,6 +74,8 @@ test("registration, secure browser session, protected page and logout", async ({
   await expect(page.locator("#auth-form-error")).toBeFocused();
   await page.getByLabel(/^Password/).fill(password);
   await page.getByRole("button", { name: "Log in", exact: true }).click();
+  await expect(page).toHaveURL(/\/feed$/);
+  await page.getByRole("link", { name: "Your account", exact: true }).click();
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Hello, Browser Fixture.",

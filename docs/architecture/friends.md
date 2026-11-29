@@ -24,10 +24,10 @@ terminates at the existing DatabaseConnector. No connector or component was adde
   FriendManager owns target validation; ApplicationAPI owns transport shape.
 - `composeFriends` in `src/infrastructure/composition/container.ts` wires only real
   UserManager and FriendManager implementations. `auth-runtime.ts` now assembles
-  that subset. Its existing export name remains compatible with authentication
+  the larger real `composePosts` subset as of Stage 8. Its existing export name remains compatible with authentication
   routes. `composeAuthentication` and full factory wiring remain available; no
   PostManager or MessageService placeholder is instantiated.
-- FriendLookup exposes only `getFriendIds`. Its future consumer remains PostManager
+- FriendLookup exposes only `getFriendIds`. Its Stage 8 consumer is PostManager
   through FriendLookupCall, without a dependency from MessageService.
 
 ## HTTP and browser entry points

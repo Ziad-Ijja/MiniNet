@@ -32,15 +32,21 @@ export default async function AccountPage() {
         .
       </p>
       <p className="mt-6 mb-8 leading-relaxed text-muted">
-        Your MiniNet account is ready. Find people and manage your friendships.
-        Sharing, your friend feed, and private conversations are coming in
-        future updates.
+        Your MiniNet account is ready. Share updates, catch up with friends and
+        manage your connections. Private conversations are coming in a future
+        update.
       </p>
       <Link
         href="/friends"
         className="mb-6 inline-flex min-h-11 items-center rounded-lg bg-accent px-5 py-2 font-semibold text-white"
       >
         Manage friends
+      </Link>
+      <Link
+        href="/feed"
+        className="mb-6 ml-4 inline-flex min-h-11 items-center font-semibold text-accent"
+      >
+        Open your feed
       </Link>
       <LogoutButton />
     </AuthShell>

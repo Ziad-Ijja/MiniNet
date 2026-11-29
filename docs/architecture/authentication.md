@@ -23,13 +23,13 @@ through `requireIdentity`; it does not call business or database implementations
   sanitized error handling. `app/api/auth/*/route.ts` only supplies operation and
   composition. Request schemas reject extra caller IDs rather than ignoring them.
 - `src/infrastructure/composition/auth-runtime.ts`: real Storage/UserManager
-  assembly, extended in Stage 7 through `composeFriends` to include real
-  FriendManager and FriendRequests. `composeAuthentication` remains available for
+  assembly, extended through `composePosts` to include real FriendManager,
+  PostManager and PostRequests. `composeAuthentication` remains available for
   the auth-only factory subset. No fake social services are needed. Runtime services are
   module scoped; only the development database client/pool can survive HMR.
 - `app/{register,login,account}/page.tsx` and `src/ui/components/`: accessible
-  forms, a server-protected identity page, and logout. `/account` is the current
-  protected landing; `/feed` belongs to Stage 8.
+  forms, a server-protected identity page, and logout. Login now lands on the
+  protected `/feed`; navigation retains `/account` and `/friends`.
 
 Public credential request types live in `contracts/auth-input.ts`; client modules
 may use these through safe DTO type exports. Internal account/session records,
@@ -84,6 +84,6 @@ Database restart/persistence and verified isolated cleanup follow. Developer dat
 is never reset. Build/typegen and this pipeline must run sequentially because they
 share `.next`. Screenshots are ignored artifacts, not architectural evidence alone.
 
-Friendship, posts/feed, messaging, profile editing, and full-stack Docker startup
-remain later stages. This small course prototype has no distributed login rate
+Stages 6-8 now implement Docker startup, friendship and posts/feed; messaging and
+profile editing remain unimplemented. This small course prototype has no distributed login rate
 limiter or account recovery workflow; neither is claimed by EF-01.

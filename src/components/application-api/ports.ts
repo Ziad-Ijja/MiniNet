@@ -38,12 +38,15 @@ export interface FriendRequests extends AuthenticationRequests {
   getFriends(context: RequestContext): Promise<readonly PublicUserDto[]>;
 }
 
-export interface HttpRequests extends FriendRequests {
+export interface PostRequests extends FriendRequests {
   createPost(context: RequestContext, input: unknown): Promise<PostDto>;
   getFeed(
     context: RequestContext,
     page: PageRequest,
   ): Promise<PageDto<PostDto>>;
+}
+
+export interface HttpRequests extends PostRequests {
   sendMessage(
     context: RequestContext,
     recipientId: string,

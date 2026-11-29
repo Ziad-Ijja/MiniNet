@@ -22,6 +22,9 @@ export default async function FriendsPage() {
       <Link href="/account" className="font-semibold text-accent">
         Back to your account
       </Link>
+      <Link href="/feed" className="ml-5 font-semibold text-accent">
+        Your feed
+      </Link>
       <h1 className="mt-5 text-4xl font-bold tracking-tight">Your people.</h1>
       <p className="mt-4 max-w-xl leading-relaxed text-muted">
         Find familiar faces and make a connection. Friendships are mutual:

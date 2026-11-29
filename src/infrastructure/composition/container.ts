@@ -14,9 +14,38 @@ import type {
   AuthenticationRequests,
   HttpRequests,
   FriendRequests,
+  PostRequests,
 } from "@/components/application-api/ports";
 import type { UserStorage } from "@/architecture/ports/storage.port";
 import type { FriendStorage } from "@/architecture/ports/storage.port";
+
+export function composePosts(
+  storage: Pick<StoragePort, "users" | "sessions" | "friendships" | "posts">,
+  factories: {
+    userManager: ComponentFactories["userManager"];
+    friendManager: ComponentFactories["friendManager"];
+    postManager: ComponentFactories["postManager"];
+    postApi: (
+      users: UserServices,
+      friends: FriendManagerPorts["friendServices"],
+      posts: PostServices,
+    ) => PostRequests;
+  },
+) {
+  const users = factories.userManager({
+    storage: { users: storage.users, sessions: storage.sessions },
+  });
+  const friends = factories.friendManager({
+    storage: { users: storage.users, friendships: storage.friendships },
+  });
+  const posts = factories.postManager({
+    storage: { posts: storage.posts },
+    friendLookup: {
+      getFriendIds: (id) => friends.friendLookup.getFriendIds(id),
+    },
+  });
+  return factories.postApi(users, friends.friendServices, posts);
+}
 
 export function composeFriends(
   storage: UserStorage & FriendStorage,
