@@ -175,3 +175,31 @@ prototype. Later implementation evidence is recorded in `docs/PROGRESS.md`.
   partial PostRequests does not introduce an architectural component or port.
   MessageService, full-prototype final audit, ACME parser/diagram rendering and
   ARM/macOS/native Linux host execution remain separate, unverified gates.
+
+## Stage 9 messaging verification - 2026-11-29
+
+- Primary `main` checkout under the explicit workflow exception; uncommitted and
+  unpushed for parent review. All six runtime components are real implementations.
+- Passed lint, typecheck, formatting, 58-file import boundaries, 189 unit tests,
+  31 isolated PostgreSQL tests and local production build. Message tests exercise
+  canonical concurrent first sends, participant-only history, bounded/tied scoped
+  pages, invalid-input atomicity and continued access after friendship removal.
+- Production Docker acceptance passed all six Chromium journeys, including
+  two-account exchange, third-account read denial and rejected conversation/sender
+  spoofing, safe text, reload, pagination and mobile overflow. Screenshot layouts
+  were inspected. Existing authentication/friend/feed regressions still pass.
+- Real PostgreSQL restart retained 59 users and unchanged domain counts/fingerprint.
+  Docker recreation retained sessions and both participants reread their newly
+  exchanged messages by exact ID/content; repeat initialization and logout passed.
+- Acceptance-harness fixes: close host HTTP connections across synchronous child
+  processes, use the actual demo username bob_demo. Two early runs failed in the
+  new harness checks after successful browser tests; corrected and strengthened
+  final acceptance passed. No failed run is presented as successful evidence.
+- Ignored evidence: `output/stage9-integration.log` (FINAL_INTEGRATION_EXIT_CODE=0),
+  `output/stage9-compose-acceptance.log` (FINAL_COMPOSE_EXIT_CODE=0) and
+  `output/stage9-local-build.log` (FINAL_BUILD_EXIT_CODE=0). Final Docker fixture:
+  `mininet-compose-test-e57a0ad3e6e4476eb720486ea8b6376d`.
+- Owned disposable containers/networks/volumes removed; caches/ignored artifacts
+  remain. Rules/PDFs/ADL/shared contracts/schema/migrations/lockfile unchanged.
+  Full submission audit/report/demo, ACME parsing/diagram rendering and alternative
+  host runtime verification remain separate Stage 10 or explicitly open checks.

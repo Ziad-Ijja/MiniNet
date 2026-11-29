@@ -92,11 +92,14 @@ project name and free localhost port; it uses the actual default Compose file an
 literal `docker compose up --build` command.
 
 It checks healthy production services and successful initialization, demo login,
-guest/origin denial and cookie flags, and all current Chromium journeys (four after Stage 7)
+guest/origin denial and cookie flags, and all current Chromium journeys (six after Stage 9)
 against the container. It compares row counts and a user-ID fingerprint after
 repeated initialization, then performs `down` without deleting the volume and
 starts again. New container IDs prove actual recreation; the same session remains
-valid and can then be revoked by logout. Ownership labels are verified before
+valid and can then be revoked by logout. Stage 9 also exchanges new private messages
+and both participants reread their exact IDs/content after recreation. Host-side acceptance requests
+close their connections to avoid stale keep-alive sockets across synchronous
+browser/Compose subprocesses. Ownership labels are verified before
 removing only the disposable project's containers/network/volume. Source snapshots
 and logs stay ignored for inspection; there is no broad Docker cleanup.
 

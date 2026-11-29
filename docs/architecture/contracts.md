@@ -5,7 +5,8 @@ Storage; Stage 5 adds the real authentication slice described in
 [authentication.md](authentication.md). Stage 7's FriendRequests facade and
 FriendManager implementation are described in [friends.md](friends.md). Stage 8's
 PostRequests/PostManager and narrow FriendLookup feed are described in
-[posts-feed.md](posts-feed.md); message implementation remains planned.
+[posts-feed.md](posts-feed.md). Stage 9 implements MessageServices and the complete
+HttpRequests facade; see [messages.md](messages.md).
 
 ## Provided and required ports
 
@@ -42,7 +43,8 @@ not a caller-supplied actor ID. The authentication facade calls
 resources; they never establish caller identity. TypeScript shapes are not runtime
 security. Stage 5 implements session
 validation; friend and feed membership rules belong to their implemented business
-components. Private message authorization remains Stage 9.
+components. MessageService authorizes conversation membership before history reads;
+message writes target only the validated actor/recipient pair.
 
 `HttpRequests` names the internal facade side of the architectural HTTP boundary;
 it is not a JSON wire schema. In particular, `authenticate` returns an internal
@@ -110,10 +112,12 @@ cached for HMR. Test-only fakes prove wiring and throw on unexpected calls.
 
 ## Automated boundary checks
 
-Stage 8 runtime uses `composePosts`, which assembles real UserManager,
+Stage 8 introduced `composePosts`, which assembles real UserManager,
 FriendManager and PostManager and returns PostRequests (auth/friends/posts only).
 It projects only `getFriendIds` into PostManager and only `posts` from Storage.
 Earlier subset factories remain useful for tests; no MessageService stub is wired.
+Stage 9 runtime uses full `composeApplication` with all real services and
+`createApplicationApi`; MessageService receives only users/conversations/messages.
 PostRequests.createPost accepts unknown transport input and returns a safe PostDto;
 getFeed normalizes bounded PageRequest before calling PostServices. See
 [posts-feed.md](posts-feed.md) for runtime validation and connector mapping.

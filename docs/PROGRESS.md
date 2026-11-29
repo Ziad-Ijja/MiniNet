@@ -4,11 +4,11 @@ Last updated: 2026-11-29 (Europe/Paris).
 
 ## Current state
 
-- Phase: Stages 1-8 complete. Authentication, mutual friends/search, publications
+- Phase: Stages 1-9 complete. Authentication, mutual friends/search, publications
   and friend-only pagination run against Storage, including production Docker
   startup and persistent demo data. Stage 7 is pushed as `b5af5c8`; Stage 8 is
-  reviewed and publication authorized under the user's continued staged workflow.
-  Stage 9 private messaging is next.
+  reviewed and pushed as `40f4c30`. Stage 9 private messaging passed parent review
+  and its publication is authorized. Stage 10 final audit/report/demo is next.
 - Active checkout: primary repository, `D:/Codebase/MiniNet`, branch `main`.
 - Workflow exception: the user requested remaining on `main` for now, without
   creating or switching to another worktree. Normal Gitflow rules remain in
@@ -25,6 +25,7 @@ Last updated: 2026-11-29 (Europe/Paris).
 - Stage 6 details: [deployment guide](architecture/deployment.md).
 - Stage 7 details: [friend management guide](architecture/friends.md).
 - Stage 8 details: [posts and feed guide](architecture/posts-feed.md).
+- Stage 9 details: [private messaging guide](architecture/messages.md).
 - Original assignment and course PDFs: [reference index](references/README.md),
   versioned in `docs/references/` for consultation when requirements are unclear.
 - Delivery sequence and acceptance gates: [implementation plan](IMPLEMENTATION_PLAN.md).
@@ -50,15 +51,16 @@ Last updated: 2026-11-29 (Europe/Paris).
 | 5 - Authentication | Complete | Real UserManager/facade/routes; protected SSR account page; safe cookies/input/origin checks; 109 unit tests, 15 isolated DB tests, 3 Chromium journeys; production app and DB restart proof | No Stage 5 gate work remains; publication authorized |
 | 6 - Reproduction | Complete | Pinned multistage images; default Compose initialization/health/volume; clean-source Docker build; 3 Chromium journeys; repeat seed and new-container persistence/session proof; parent review passed | No Stage 6 gate work remains; publication authorized |
 | 7 - Friends | Complete | Real FriendManager and partial composition; safe search/friend routes; protected UI; 128 unit, 21 DB and 4 container browser tests; production build, startup/recreation/session persistence; parent review passed | No Stage 7 gate work remains; publication authorized |
-| 8 - Posts/feed | Complete | Real PostManager through narrow FriendLookup; strict authenticated routes; protected composer/feed; 167 unit, 26 DB and 5 production-container browser tests; actual recreation/session persistence | Parent review/publication; no Stage 8 gate work remains |
-| 9 - Messaging | Pending | Design only | Private conversations, membership enforcement, UI and tests |
+| 8 - Posts/feed | Complete | Real PostManager through narrow FriendLookup; strict authenticated routes; protected composer/feed; 167 unit, 26 DB and 5 production-container browser tests; actual recreation/session persistence; pushed `40f4c30` | No Stage 8 gate work remains |
+| 9 - Messaging | Complete | Real MessageService/full composition; strict routes and protected UI; 189 unit, 31 DB and six container browser tests; both participants reread new exchange after recreation; parent review passed | No Stage 9 gate work remains; publication authorized |
 | 10 - Submission | Pending | Deliverable expectations documented | Full checks, clean installation, final report, demo script and traceability audit |
 
 ## Next concrete actions
 
 1. Stage 8 passed parent review; Git history and the remote branch record its
    publication. Preserve the recorded acceptance evidence.
-2. Continue with the authorized Stage 9 delegation: private messages and participant privacy.
+2. Stage 9 passed parent review; Git history and the remote record publication.
+   Continue with authorized Stage 10 conformance/report/demo delegation.
 3. Preserve the current `main` checkout exception until the user changes it.
 4. Replace planned code/test references with actual evidence as subsequent stages
    are implemented; run a compatible ACME parser if tooling later becomes available.
@@ -77,8 +79,8 @@ Last updated: 2026-11-29 (Europe/Paris).
   boundaries. Real PostgreSQL tests verify hashes, constraints, mapping, transactions,
   scoped ordering, seed idempotency, and app/database restart persistence. Stage 7
   adds real FriendManager and friend/search HTTP/browser authorization. Stage 8
-  adds PostManager and real friend-only feed isolation/pagination. Message business
-  service/resource authorization remains Stage 9.
+  adds PostManager and real friend-only feed isolation/pagination. Stage 9 adds
+  MessageService participant authorization and a persisted private exchange.
 - The import checker is an AST/module-graph policy, not a sandbox or whole-program
   proof. It rejects uninspected local code and computed imports; arbitrary package
   internals/eval/loaders and semantic route delegation require review/tests.
@@ -702,6 +704,85 @@ Last updated: 2026-11-29 (Europe/Paris).
   divergence. Rules, references, ADL, Prisma files and lockfile are unchanged.
 - Publish reviewed Stage 8, then delegate Stage 9 messaging. Keep Stage 9 changes
   uncommitted/unpushed for parent review; Stage 10 final audit/report/demo remains.
+
+### 2026-11-29 - Stage 9 messaging started
+
+- Agent / branch / worktree: `stage_9_messaging`, `main`, primary checkout
+  `D:/Codebase/MiniNet`; no branch/worktree switch or commit/push.
+- Stage 8 is reviewed and pushed as `40f4c30`; Stage 8's table review wording
+  is superseded by this publication evidence. Read rules/skill, plan/progress,
+  architecture, domain/repository contracts and implemented composition.
+- Implementing MessageService over users/conversations/messages only; no friendship
+  dependency. Existing canonical pair, atomic first-message and scoped cursor
+  repository guarantees will be reused. Stage 9 gate remains unverified.
+- Next: implement participant authorization, HTTP/UI slice, then isolated database
+  and production Docker/browser exchange/privacy/restart verification.
+
+### 2026-11-29 - Stage 9 private messaging completed by subagent
+
+- Agent / branch / worktree: `stage_9_messaging`, `main`, primary checkout
+  `D:/Codebase/MiniNet`; uncommitted/unpushed for parent review.
+- Added MessageService over users/conversations/messages only: distinct UUID
+  recipients, nonblank trimmed content <=2,000 characters, existing atomic
+  canonical pair/message writes, participant checks before history, indistinguishable
+  missing/private 403 and bounded oldest-first conversation-scoped pagination.
+  No friendship dependency or new schema/shared service operations.
+- Added real full composeApplication runtime, ApplicationAPI facade/HTTP helpers,
+  POST /api/messages, GET /api/conversations?recipientId and participant-only
+  GET /api/conversations/[conversationId]/messages. Strict body/query shapes,
+  exact Origin and current-session identity prevent actor/conversation spoofing.
+  Posting to the guessed history URL is unsupported (405); supported writes can
+  target only the caller's pair. Safe DTO/no-store/cookie policies preserved.
+- Added protected /messages recipient search/history/composer and account/feed
+  navigation; existing rose/navy design with frontend-design/UI-UX guidance.
+  Oldest-first load-more, explicit reply refresh, empty/error/status states,
+  safe literal user text and mobile wrapping. Recipient selection is local UI
+  state; select the same user after reload to reopen persisted history.
+- Actual passing checks: lint, typecheck, formatting, 58-file boundary scan,
+  189 unit tests, 31 isolated PostgreSQL tests, local production build and final
+  Docker acceptance with six Chromium journeys. Coverage includes concurrent
+  first sends, outsider denial, cross-conversation/tied pagination, friendship
+  removal continuity, spoofed sender/conversation denial and safe literal text.
+  Desktop/mobile screenshots inspected; 375px overflow assertion passed.
+- PostgreSQL restart retained 59 users and unchanged domain counts/fingerprint.
+  Final Docker run proves both demo participants reread newly exchanged message
+  IDs/content after app/database recreation, repeat initialization is safe,
+  sessions persist and logout revokes. Logs: output/stage9-integration.log,
+  output/stage9-local-build.log, output/stage9-compose-acceptance.log, all exit 0.
+  Final Docker fixture/log: mininet-compose-test-e57a0ad3e6e4476eb720486ea8b6376d;
+  DB project: mininet-test-291ffb11aa4946f6ac1ecaa40efa6d34.
+- Initial Docker runs exposed two acceptance-harness issues after all six browser
+  journeys passed: an idle keep-alive socket after synchronous browser execution,
+  then an incorrect demo username assertion. Closed host request connections and
+  used actual bob_demo identity. Corrected gate passed; strengthened it further to
+  verify both participants' new exchange and reran successfully. No application
+  acceptance failure is hidden; earlier failing owned projects were cleaned.
+- All owned containers/networks/volumes removed; normal images/ignored artifacts
+  remain. No developer DB reset, broad cleanup, unrelated app shutdown or branch
+  switch. Updated skill 1.8.0, README, architecture/contracts/authentication/
+  deployment/traceability, messages guide, plan/progress and validation.
+  Previous handovers preserved verbatim; AGENTS/PDFs/ADL/shared contracts/schema/
+  migrations/lockfile unchanged. Stage 10, ACME parser/diagram rendering and
+  alternative-host execution remain unverified; no final prototype completion claim.
+
+### 2026-11-29 - Stage 9 parent review and publication
+
+- Agent / branch / worktree: parent agent, `main`, primary checkout
+  `D:/Codebase/MiniNet`; explicit main-checkout exception remains active.
+- User authorized pushing and continuing. Reviewed MessageService membership and
+  actor/recipient-only writes, strict facade/HTTP adapters, full real composition,
+  history/composer UI and actual exchange reread after container recreation.
+  No blocking findings or implementation edits were needed.
+- Confirmed all 67 application/browser/packaging files match the passing final
+  Docker source fixture. Read successful Docker/integration logs: 31 DB tests,
+  six browser journeys and both participants' new exchange persisted. Existing
+  189-unit/static/local-build evidence is retained; no redundant full rerun.
+- Additional checks passed: 58-file boundary scan, Compose configuration and diff
+  whitespace. Compose inventory is empty; origin fetched and main had no divergence.
+  Rules, reference PDFs, ADL, Prisma files and lockfile are unchanged.
+- Publish reviewed Stage 9; delegate Stage 10 final conformance audit, complete
+  browser journey, report and demo instructions. Stage 10 changes remain subject
+  to review; existing parser/diagram/alternative-host limitations are explicit.
 
 ## Handover entry template
 

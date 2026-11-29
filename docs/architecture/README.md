@@ -1,11 +1,12 @@
 # MiniNet: corrected component-and-connector architecture
 
-Status: Stages 1-8 completed, including verified authentication, friend and post/feed slices
+Status: Stages 1-9 completed, including verified authentication, friend, post/feed and messaging slices
 and production Docker reproduction. UserManager, the authentication facade/HTTP routes, and the
 protected `/account` page use real Storage. Stage 7 adds FriendManager and
 authenticated search/friend routes, documented in [friends.md](friends.md).
 Stage 8 adds PostManager and the friend-only feed, documented in
-[posts-feed.md](posts-feed.md). MessageService remains planned.
+[posts-feed.md](posts-feed.md). Stage 9 adds MessageService and private conversations,
+documented in [messages.md](messages.md).
 See [authentication.md](authentication.md) for paths and connector mapping. Parser and architecture-diagram
 rendering limitations are recorded in [validation.md](validation.md).
 
@@ -97,8 +98,8 @@ server-to-self HTTP calls solely to imitate the logical diagram.
 
 The following operation names are the baseline. Stage 3 defines input/output
 contracts in `src/architecture/ports/component-ports.ts`; authentication, friend
-and post/feed implementations now run through those contracts. Messaging remains
-planned. Protected service calls receive an AuthenticatedActor returned by the
+and post/feed implementations now run through those contracts. Stage 9 implements
+messaging through the same contracts. Protected service calls receive an AuthenticatedActor returned by the
 validated-session flow. Profile editing and direct post lookup/deletion remain
 optional supporting capabilities.
 

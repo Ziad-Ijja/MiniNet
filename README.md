@@ -5,8 +5,7 @@ monolith with explicit components and connectors.
 
 **Current scope:** architecture, application foundation, PostgreSQL Storage, and
 registration/login/session/logout, mutual friend management, and publications with
-a friend-only feed, packaged with PostgreSQL for a local Docker demonstration.
-Private messaging follows in Stage 9.
+a friend-only feed, plus private messaging, packaged with PostgreSQL for a local Docker demonstration.
 See [progress](docs/PROGRESS.md) and the
 [implementation plan](docs/IMPLEMENTATION_PLAN.md) for delivery status.
 
@@ -32,6 +31,8 @@ The [authentication guide](docs/architecture/authentication.md) covers session
 security, HTTP routes, protected rendering, and browser verification.
 The [posts/feed guide](docs/architecture/posts-feed.md) covers all post kinds,
 friend-only pagination and the narrow FriendLookup connection.
+The [messaging guide](docs/architecture/messages.md) covers private conversations,
+participant authorization and persistence.
 
 ## Run the demonstration (teacher setup)
 
@@ -59,7 +60,11 @@ see changes made in another account. Publish text, an image URL or a link on the
 feed page; friends see it after refresh. Your feed shows friends' posts, including
 the Alice/Bob demo connection, and excludes your own posts. Text/captions allow
 500 characters; image/link addresses must use HTTP(S), up to 2048 characters.
-Use **Load more** for older updates. Messaging follows in Stage 9.
+Use **Load more** for older updates. Open **Messages**, search for a recipient and
+select **Message** to read or start your private conversation. Messages allow up to
+2,000 characters. History starts oldest first; use **Load more messages** and
+**Refresh conversation** to read later messages/replies. Friendship is not required
+and removing a friendship preserves existing conversations.
 
 Ctrl+C stops the attached services. To start again, use the same startup command.
 For background execution, status, logs, and shutdown while preserving data:
@@ -276,15 +281,15 @@ src/components/application-api/ Authentication/friend facades and HTTP adapters,
 src/components/friend-manager/ Mutual friend operations and narrow FriendLookup
 src/components/user-manager/   Accounts, passwords, sessions and safe user lookup
 src/ui/                       Browser forms and reusable presentation
-src/infrastructure/composition/ Typed full/partial factory wiring and real auth/friend assembly
+src/infrastructure/composition/ Typed full/partial factory wiring and real six-component assembly
 src/infrastructure/security/  Injected Argon2id/token/clock helpers
 src/components/storage/        PrismaStorage repositories and scoped keyset cursors
 src/infrastructure/database/   Server-only Prisma PostgreSQL adapter
 prisma/                        Schema, committed migrations, repeatable demo seed
 scripts/check-boundaries.mjs   TypeScript AST dependency-policy checker
 tests/unit/                    Configuration, composition, transport, boundary fixtures
-tests/integration/             Real PostgreSQL repository/auth/friend/post/feed verification
-tests/e2e/                     Production Chromium authentication/friend/feed journeys
+tests/integration/             Real PostgreSQL repository/auth/friend/post/feed/message verification
+tests/e2e/                     Production Chromium authentication/friend/feed/message journeys
 docs/                          Architecture, sources, implementation plan, progress
 compose.dev.yaml               Local PostgreSQL service
 compose.test.yaml              Runner-owned disposable integration database
@@ -292,6 +297,6 @@ compose.yaml                   Production demonstration app/database/initializat
 Dockerfile                     Pinned multistage web and initialization images
 ```
 
-Business contracts/composition, Storage, UserManager, FriendManager and PostManager
-are implemented. Messaging follows in Stage 9.
+All six core components are implemented. Stage 10 consolidates final conformance,
+the report and the demonstration script; the full prototype is not yet declared complete.
 Keep code and traceability documentation synchronized as those layers are added.

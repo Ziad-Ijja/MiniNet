@@ -1,9 +1,9 @@
 # MiniNet implementation plan
 
-Status: Stages 1-8 completed. The foundation, typed contracts/composition, import
+Status: Stages 1-9 completed. The foundation, typed contracts/composition, import
 boundaries, PostgreSQL Storage, authentication vertical slice, and Docker
 reproduction, mutual friend management, publications and friend-only feed run.
-Stage 9 private messaging is next. Evidence is recorded in
+Private messaging also runs; Stage 10 final conformance/report/demo is next. Evidence is recorded in
 [architecture/validation.md](architecture/validation.md) and [PROGRESS.md](PROGRESS.md).
 
 Architecture reference: [corrected C&C architecture](architecture/README.md).
@@ -47,7 +47,7 @@ explicitly document the remaining gap before building dependent work.
 | 6 | Reproducible containerized application | 5 | Complete |
 | 7 | Complete mutual friend management | 5, 6 | Complete |
 | 8 | Publications and friends' feed | 7 | Complete |
-| 9 | Private messaging | 5, 6; follows 8 for delivery order | Pending |
+| 9 | Private messaging | 5, 6; follows 8 for delivery order | Complete |
 | 10 | Submission verification, report, and demonstration | 1-9 | Pending |
 
 ## Stage 1 - Consolidate the architectural baseline
@@ -254,6 +254,13 @@ restart; a third account cannot retrieve the conversation by guessing its ID.
 
 ## Stage 10 - Verify conformance and prepare the submission
 
+Stage 9 evidence (2026-11-29): MessageService, full real composition, strict
+authenticated messaging routes and protected recipient/conversation UI. Passed
+189 unit tests, 31 isolated PostgreSQL tests and six production-container browser
+journeys. Both participants reread newly exchanged messages after actual app/DB
+recreation; a third account cannot read or inject into their conversation.
+See [messaging guide](architecture/messages.md) and progress/validation records.
+
 Deliverables:
 
 - A complete browser journey across registration/login, friendship, publication,
@@ -286,4 +293,4 @@ reproduce the demo from the written instructions.
   architecture and traceability in the same change.
 - Do not add a second backend framework, microservices, brokers, realtime features,
   upload storage, or recommendations without a separately agreed scope change.
-- The next implementation step is Stage 8; this document itself authorizes no coding.
+- The next implementation step is Stage 10; this document itself authorizes no coding.

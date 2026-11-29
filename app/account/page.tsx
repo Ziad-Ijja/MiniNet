@@ -33,8 +33,7 @@ export default async function AccountPage() {
       </p>
       <p className="mt-6 mb-8 leading-relaxed text-muted">
         Your MiniNet account is ready. Share updates, catch up with friends and
-        manage your connections. Private conversations are coming in a future
-        update.
+        manage your connections and exchange private messages.
       </p>
       <Link
         href="/friends"
@@ -47,6 +46,12 @@ export default async function AccountPage() {
         className="mb-6 ml-4 inline-flex min-h-11 items-center font-semibold text-accent"
       >
         Open your feed
+      </Link>
+      <Link
+        href="/messages"
+        className="mb-6 ml-4 inline-flex min-h-11 items-center font-semibold text-accent"
+      >
+        Messages
       </Link>
       <LogoutButton />
     </AuthShell>

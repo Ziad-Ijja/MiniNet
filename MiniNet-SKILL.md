@@ -1,6 +1,6 @@
 ---
 name: mininet-codebase
-version: 1.7.0
+version: 1.8.0
 description: Instructions for an AI coding agent to design, implement, test, and document the MiniNet component-and-connector social-network prototype.
 language: en
 ---
@@ -16,11 +16,12 @@ assignment/course PDFs are in `docs/references/`. Team technology choices and
 supporting features below are not additional assignment requirements. All code
 examples and proposed paths are design targets until actually implemented.
 
-Current implementation: Storage, authentication, friendship and publication slices use real adapters.
-Runtime `composePosts` assembles UserManager, FriendManager and PostManager with
-PostRequests. PostManager receives only Storage.posts and a narrow FriendLookup.
-`composeAuthentication` and `composeFriends` remain subset factory helpers. Never
-invent successful MessageService placeholders to instantiate HttpRequests. See
+Current implementation: all six components use real adapters. Runtime
+`composeApplication` assembles UserManager, FriendManager, PostManager and
+MessageService with the full HttpRequests facade. PostManager receives only
+Storage.posts and a narrow FriendLookup; messaging has no friendship dependency.
+Earlier subset factories remain available. See `docs/architecture/messages.md`
+for implemented messaging routes, membership checks and oldest-first pagination. See
 `docs/architecture/friends.md` for friend/search routes and ownership.
 Dynamic `/account`, `/friends` and `/feed` pages enter ApplicationAPI.requireIdentity;
 login now lands on `/feed`. See `docs/architecture/posts-feed.md` for the three
@@ -888,8 +889,8 @@ retained from the draft; expose them only when their supporting features are inc
 | `GET` | `/api/friends` | Session | List the caller's friends. |
 | `POST` | `/api/friends` | Session | Add a friend; body contains `friendId`. |
 | `DELETE` | `/api/friends/:friendId` | Session | Remove a friend. |
-| `GET` | `/api/conversations/with/:otherUserId` | Session | Resolve an existing conversation between the caller and another user; return a clear empty/not-found result if none exists. |
-| `POST` | `/api/conversations/with/:otherUserId/messages` | Session | Send a message; create the conversation if it does not exist. |
+| `GET` | `/api/conversations?recipientId=...` | Session | Resolve the caller's pair; null if no conversation exists. |
+| `POST` | `/api/messages` | Session | Send `{ recipientId, content }`; atomically create/reuse the caller's pair. |
 | `GET` | `/api/conversations/:conversationId/messages` | Session | Retrieve messages after verifying conversation membership. |
 
 ### 8.2 API behavior

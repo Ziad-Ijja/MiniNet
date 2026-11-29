@@ -132,7 +132,7 @@ export default function Home() {
           </ul>
           <p className="mt-10 max-w-2xl text-sm leading-relaxed text-muted">
             Accounts, friendships and sharing are ready. Catch up in your
-            friends’ feed; private messaging is coming in a future update.
+            friends’ feed and exchange private messages.
           </p>
         </section>
       </main>

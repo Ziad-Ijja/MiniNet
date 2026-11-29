@@ -168,6 +168,9 @@ async function api(endpoint, body, { cookie, originHeader = origin } = {}) {
     method: body === undefined ? "GET" : "POST",
     redirect: "manual",
     headers: {
+      // Synchronous browser/Compose subprocesses can outlive an HTTP keep-alive
+      // socket. Each acceptance request owns its connection, including restarts.
+      Connection: "close",
       ...(body === undefined
         ? {}
         : { "Content-Type": "application/json", Origin: originHeader }),
@@ -255,6 +258,54 @@ try {
     "PASS: seeded login, HTTP security and Chromium journeys against the production container.",
   );
 
+  // Verify newly written application messages can be reread after recreation,
+  // beyond merely comparing seeded row counts. Alice/Bob are public demo users.
+  const recipientSearch = await api("/api/users/search?q=bob", undefined, {
+    cookie,
+  });
+  assert.equal(recipientSearch.status, 200);
+  const recipient = (await recipientSearch.json()).data.find(
+    (user) => user.username === "bob_demo",
+  );
+  assert.ok(recipient);
+  const persistentText = `Container persistence ${suffix}`;
+  const sentResponse = await api(
+    "/api/messages",
+    { recipientId: recipient.id, content: persistentText },
+    { cookie },
+  );
+  assert.equal(sentResponse.status, 201);
+  const sent = (await sentResponse.json()).data;
+  const replyLogin = await api("/api/auth/login", {
+    email: "bob@mininet.example.test",
+    password: credentials.password,
+  });
+  assert.equal(replyLogin.status, 200);
+  const replyCookie = (replyLogin.headers.get("set-cookie") ?? "").split(
+    ";",
+  )[0];
+  assert.ok(replyCookie.startsWith("mininet_session="));
+  const replyText = `Container reply ${suffix}`;
+  const replyResponse = await api(
+    "/api/messages",
+    {
+      recipientId: publicData.data.id,
+      content: replyText,
+    },
+    { cookie: replyCookie },
+  );
+  assert.equal(replyResponse.status, 201);
+  const reply = (await replyResponse.json()).data;
+  assert.equal(reply.conversationId, sent.conversationId);
+  const messagePath = `/api/conversations/${sent.conversationId}/messages?limit=50`;
+  const beforeHistory = await api(messagePath, undefined, { cookie });
+  assert.equal(beforeHistory.status, 200);
+  assert.ok(
+    (await beforeHistory.json()).data.items.some(
+      (message) => message.id === sent.id && message.content === persistentText,
+    ),
+  );
+
   const before = snapshot();
   compose(["run", "--rm", "initialize"]);
   assert.equal(
@@ -283,6 +334,32 @@ try {
   assert.equal(
     (await api("/api/auth/session", undefined, { cookie })).status,
     200,
+  );
+  const afterHistory = await api(messagePath, undefined, { cookie });
+  assert.equal(afterHistory.status, 200);
+  assert.ok(
+    (await afterHistory.json()).data.items.some(
+      (message) => message.id === sent.id && message.content === persistentText,
+    ),
+  );
+  for (const readerCookie of [cookie, replyCookie]) {
+    const history = await api(messagePath, undefined, { cookie: readerCookie });
+    assert.equal(history.status, 200);
+    const records = (await history.json()).data.items;
+    assert.ok(
+      records.some(
+        (message) =>
+          message.id === sent.id && message.content === persistentText,
+      ),
+    );
+    assert.ok(
+      records.some(
+        (message) => message.id === reply.id && message.content === replyText,
+      ),
+    );
+  }
+  console.log(
+    "PASS: both participants reread their newly exchanged private messages after app/database recreation.",
   );
   assert.equal((await api("/api/auth/logout", {}, { cookie })).status, 204);
   assert.equal(

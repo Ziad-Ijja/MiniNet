@@ -84,6 +84,6 @@ Database restart/persistence and verified isolated cleanup follow. Developer dat
 is never reset. Build/typegen and this pipeline must run sequentially because they
 share `.next`. Screenshots are ignored artifacts, not architectural evidence alone.
 
-Stages 6-8 now implement Docker startup, friendship and posts/feed; messaging and
-profile editing remain unimplemented. This small course prototype has no distributed login rate
+Stages 6-9 implement Docker startup, friendship, posts/feed and private messaging;
+profile editing remains unimplemented. This small course prototype has no distributed login rate
 limiter or account recovery workflow; neither is claimed by EF-01.
