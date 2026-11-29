@@ -37,7 +37,7 @@ trace even when abbreviated in the following tables.
 
 ## Requirement ownership and architectural contracts
 
-| ID | Capability and acceptance target | Owning business component / provided port | Required ports and connector instances | Planned service operations |
+| ID | Capability and acceptance target | Owning business component / provided port | Required ports and connector instances | Implemented service operations |
 |---|---|---|---|---|
 | EF-01 | Register, authenticate, resolve session, log out; reject invalid/expired/revoked sessions | UserManager.UserServices | ApplicationAPI.UserOperations via UserCall; UserManager.StorageAccess via RepoUser; shared DatabaseConnector | register, authenticate, validateSession, logout |
 | EF-02 | Persist short text, image-reference, and link posts associated with the authenticated author | PostManager.PostServices | ApplicationAPI.PostOperations via PostCall; PostManager.StorageAccess via RepoPost; shared session/database paths | validateSession, createPost |
@@ -77,11 +77,11 @@ EF-01 through EF-05 journeys; see [storage.md](storage.md).
 
 ## Behavioral implementation and test evidence
 
-Paths below are targets and deliberately not clickable file links until the files
-exist. All five requirements use actual paths below. HTTP route
-names and test filenames can evolve if this matrix is updated with them.
+All five requirements use actual paths below. The earlier Stage 3/4 tables are
+historical snapshots of what those stages alone proved; their former gaps are
+covered by the behavioral evidence here. Runtime uses `composeApplication`.
 
-| ID / delivery stage | Planned UI / HTTP entry | Planned code locations | Planned verification locations and behavior | State |
+| ID / delivery stage | Implemented UI / HTTP entry | Actual code locations | Actual verification locations and behavior | State |
 |---|---|---|---|---|
 | EF-01 / Stage 5 | `/register`, `/login`, server-protected `/account`; `/api/auth/{register,login,session,logout}` | `app/api/auth/**/route.ts`; `src/components/application-api/{authentication-api,auth-http}.ts`; `src/components/user-manager/{user-manager,schemas}.ts`; `src/infrastructure/composition/auth-runtime.ts`; real Storage | `tests/unit/authentication.test.ts`: domain, facade, strict body/cookie/origin rules; `tests/integration/auth.test.ts`: real hashing, normalization, persisted sessions, expiry/revocation; `scripts/test-auth-http.mjs`: real HTTP and app restart; `tests/e2e/auth.spec.ts`: browser journey and secure cookies | Complete; 109 unit / 15 integration / 3 browser tests and production HTTP/restart checks pass; see PROGRESS.md |
 | EF-02 / Stage 8 | Post composer on protected `/feed`; `POST /api/posts` | `app/api/posts/route.ts`; `src/components/application-api/{post-api,post-http}.ts`; `src/components/post-manager/post-manager.ts`; `src/ui/components/feed-panel.tsx`; Storage | `tests/unit/posts.test.ts`: three kinds, invalid URL/content, actor identity; `tests/integration/posts.test.ts`: real author/content persistence; `tests/e2e/posts.spec.ts`: publish all kinds | Complete; 167 unit / 26 integration / 5 container browser tests pass; see PROGRESS.md |
@@ -90,6 +90,11 @@ names and test filenames can evolve if this matrix is updated with them.
 | EF-05 / Stage 7 | Protected `/friends`; `GET /api/users/search?q=...`; `GET/POST/DELETE /api/friends` with strict mutation `{ friendId }` | `app/api/users/search/route.ts`; `app/api/friends/route.ts`; `src/components/application-api/{friend-api,friend-http}.ts`; `src/components/friend-manager/friend-manager.ts`; `src/components/user-manager/user-manager.ts`; `src/infrastructure/composition/{container,auth-runtime}.ts`; `src/ui/components/friends-panel.tsx`; real Storage | `tests/unit/friends.test.ts`: validation, lookup, public mapping, HTTP/identity; `tests/integration/friends.test.ts`: canonical concurrency, mutuality, unrelated pairs, bounded public search and caller/revocation denial; `tests/e2e/friends.spec.ts`: two accounts add/remove, forged caller/origin denial and mobile layout | Complete; 128 unit / 21 integration / 4 browser tests, production build and Docker recreation/session checks pass; see PROGRESS.md |
 
 ## Supporting operations and cross-cutting evidence
+
+- `tests/e2e/submission.spec.ts` is the integrated EF-01 through EF-05 journey:
+  browser registration/login, mutual friend add, publication/contact feed,
+  outsider isolation, private exchange, friend removal and logout. Production
+  container execution and final audit results are recorded in validation/progress.
 
 - getProfile/updateProfile and getPost/deletePost are secondary capabilities from
   the report. Their presence in the design is not a claim of assignment necessity

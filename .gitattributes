@@ -1,0 +1,2 @@
+# Preserve PDF bytes and avoid text conversion of generated or reference documents.
+*.pdf binary

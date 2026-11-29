@@ -103,8 +103,8 @@ export interface ComponentFactories {
   ) => HttpRequests;
 }
 
-// This is executable dependency wiring, not a default application or stub. Later
-// stages must supply real Storage/services/factories before any route can use it.
+// The runtime supplies real Storage/services/factories here. Narrow projections
+// preserve each component's required interfaces, including FriendLookup only.
 export function composeApplication(
   storage: StoragePort,
   factories: ComponentFactories,

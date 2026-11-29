@@ -22,8 +22,8 @@ System MiniNet = {
     Component UserManager = {
         Port UserServices = {
             Property direction : string = "provided";
-            Property operations : string = "register, authenticate, validateSession, logout, getProfile, updateProfile, searchUsers";
-            Property supportingOperations : string = "getProfile, updateProfile; secondary to required functions";
+            Property operations : string = "register, authenticate, validateSession, logout, searchUsers";
+            Property supportingOperations : string = "getProfile, updateProfile; optional extension contracts, not implemented or exposed";
         };
         Port StorageAccess = { Property direction : string = "required"; };
     };
@@ -31,8 +31,8 @@ System MiniNet = {
     Component PostManager = {
         Port PostServices = {
             Property direction : string = "provided";
-            Property operations : string = "createPost, getFeed, getPost, deletePost";
-            Property supportingOperations : string = "getPost, deletePost; secondary to required functions";
+            Property operations : string = "createPost, getFeed";
+            Property supportingOperations : string = "getPost, deletePost; optional extension contracts, not implemented or exposed";
         };
         Port FriendLookup = {
             Property direction : string = "required";

@@ -2,6 +2,14 @@
 
 Reviewed: 2026-11-28 (Europe/Paris), Stage 1, primary checkout on `main`.
 
+Current final verification (2026-11-29): see [Stage 10 audit](final-audit.md).
+Stages 1-9 below are historical evidence. Stage 10 passed 189 unit tests,
+31 PostgreSQL tests, seven production-container Chromium journeys, lint,
+typecheck, formatting, 58-file boundaries, production builds and clean-volume/
+recreation checks. Both Mermaid diagrams now have visually inspected renders;
+the nine-page report was rendered/inspected. The earlier unrendered-diagram
+limitation is resolved. ACME parser and alternative-host limitations remain.
+
 ## Source and syntax review
 
 - Original [assignment](../references/Projet%20ASA%202026-%20MiniNet.pdf), PDF

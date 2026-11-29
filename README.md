@@ -9,13 +9,17 @@ a friend-only feed, plus private messaging, packaged with PostgreSQL for a local
 See [progress](docs/PROGRESS.md) and the
 [implementation plan](docs/IMPLEMENTATION_PLAN.md) for delivery status.
 
+Submission material: [nine-page French architecture report](docs/report/mininet-report.pdf),
+[editable report/export instructions](docs/report/README.md),
+[10-15 minute demo guide](docs/demo.md), and [final conformance audit](docs/architecture/final-audit.md).
+
 ## Architecture
 
 The six logical server components are ApplicationAPI, UserManager, PostManager,
 FriendManager, MessageService, and Storage. HTTP route adapters and their facade
 belong to ApplicationAPI. Business components use explicit ports; Prisma is
 encapsulated by Storage. Their typed contracts, transport helpers, and factory
-wiring exist; UserManager and the authentication facade use real Storage.
+wiring exist; all four business implementations and the full facade use real Storage.
 There are no placeholder successful service implementations.
 
 Read the [architecture baseline](docs/architecture/README.md),

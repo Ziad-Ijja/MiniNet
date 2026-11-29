@@ -1,0 +1,21 @@
+flowchart TB
+    WebClient[WebClient]
+    subgraph Application[Next.js modular monolith]
+        API[ApplicationAPI]
+        Users[UserManager]
+        Posts[PostManager]
+        Friends[FriendManager]
+        Messages[MessageService]
+        Store[Storage]
+        API -->|UserCall| Users
+        API -->|PostCall| Posts
+        API -->|FriendCall| Friends
+        API -->|MessageCall| Messages
+        Posts -->|FriendLookupCall| Friends
+        Users -->|RepoUser| Store
+        Posts -->|RepoPost| Store
+        Friends -->|RepoFriend| Store
+        Messages -->|RepoMessage| Store
+    end
+    WebClient -->|RESTConnector| API
+    Store -->|DatabaseConnector| DB[(PostgreSQL)]

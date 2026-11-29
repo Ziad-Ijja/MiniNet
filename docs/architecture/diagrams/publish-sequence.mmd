@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant W as WebClient
+    participant A as ApplicationAPI
+    participant U as UserManager
+    participant P as PostManager
+    participant S as Storage
+    participant D as PostgreSQL
+    W->>A: POST /api/posts + session cookie
+    A->>U: validateSession(token)
+    U->>S: sessions.findByTokenHash(hash)
+    S->>D: Read session and user
+    D-->>S: Session and user records
+    S-->>U: Session domain data
+    alt Session missing, expired, or revoked
+        U-->>A: Authentication failure
+        A-->>W: HTTP 401
+    else Session valid
+        U-->>A: Validated user identity
+        A->>P: createPost(actor, input)
+        Note over P: Validate content and post kind
+        P->>S: posts.create(actor.user.id, content)
+        S->>D: INSERT post
+        D-->>S: Created record
+        S-->>P: Post domain object
+        P-->>A: Created post
+        A-->>W: HTTP 201 + safe post DTO
+    end

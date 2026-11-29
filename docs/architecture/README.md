@@ -1,6 +1,6 @@
 # MiniNet: corrected component-and-connector architecture
 
-Status: Stages 1-9 completed, including verified authentication, friend, post/feed and messaging slices
+Status: Stages 1-10 completed, including verified authentication, friend, post/feed and messaging slices
 and production Docker reproduction. UserManager, the authentication facade/HTTP routes, and the
 protected `/account` page use real Storage. Stage 7 adds FriendManager and
 authenticated search/friend routes, documented in [friends.md](friends.md).
@@ -9,6 +9,9 @@ Stage 8 adds PostManager and the friend-only feed, documented in
 documented in [messages.md](messages.md).
 See [authentication.md](authentication.md) for paths and connector mapping. Parser and architecture-diagram
 rendering limitations are recorded in [validation.md](validation.md).
+Stage 10 adds the [final audit](final-audit.md), [report/editable sources](../report/README.md),
+[demo guide](../demo.md), and [rendered diagrams](diagrams/components.svg).
+ACME parser validation remains unperformed.
 
 This document transcribes the architecture in the MiniNet report supplied as
 `Oussalah_cours.pdf`, incorporating the corrections agreed during review. It
@@ -69,7 +72,7 @@ classes or files.
 | Component | Responsibility | Provided ports | Required ports |
 |---|---|---|---|
 | ApplicationAPI | Receive HTTP input, resolve authenticated identity, delegate operations, map results/errors to HTTP | HttpRequests | UserOperations, PostOperations, FriendOperations, MessageOperations |
-| UserManager | Accounts, credentials, profiles, session creation/validation/revocation | UserServices | StorageAccess |
+| UserManager | Accounts, credentials, public search, session creation/validation/revocation | UserServices | StorageAccess |
 | PostManager | Validate publications, manage posts, construct the friends' feed | PostServices | StorageAccess, FriendLookup |
 | FriendManager | Manage mutual friendships and expose narrow friend-ID lookup | FriendServices, FriendLookup | StorageAccess |
 | MessageService | Resolve conversations, send/read messages, enforce participant access | MessageServices | StorageAccess |
@@ -105,8 +108,8 @@ optional supporting capabilities.
 
 | Provided port | Operations |
 |---|---|
-| UserServices | register, authenticate, validateSession, logout, getProfile, updateProfile, searchUsers |
-| PostServices | createPost, getFeed, getPost, deletePost |
+| UserServices | register, authenticate, validateSession, logout, searchUsers |
+| PostServices | createPost, getFeed |
 | FriendServices | addFriend, removeFriend, getFriends |
 | FriendLookup | getFriendIds |
 | MessageServices | sendMessage, getConversation, getMessages |
@@ -114,6 +117,9 @@ optional supporting capabilities.
 `logout` revokes the session through UserManager and clears its cookie at the HTTP
 boundary. `searchUsers` returns limited public summaries for finding friends or
 message recipients. These operations complete the draft's lifecycle and UI support.
+`UserProfileServices` and `PostLookupServices` are optional TypeScript extension
+contracts; profile editing and direct post lookup/deletion are not implemented or
+exposed as HTTP routes. Storage's lower-level support does not make them features.
 
 PostManager receives only `FriendLookup`, not the concrete FriendManager or its
 entire management interface. MessageService has no FriendLookup dependency: the
@@ -227,9 +233,9 @@ sequenceDiagram
         A-->>W: HTTP 401
     else Session valid
         U-->>A: Validated user identity
-        A->>P: createPost(validatedUserId, input)
+        A->>P: createPost(actor, input)
         Note over P: Validate content and post kind
-        P->>S: posts.create(domainInput)
+        P->>S: posts.create(actor.user.id, content)
         S->>D: INSERT post
         D-->>S: Created record
         S-->>P: Post domain object
@@ -275,18 +281,18 @@ to read it. Removing a friendship does not delete existing private conversations
 
 ## 7. Architecture-to-code mapping
 
-The following table maps architectural elements to their intended locations.
+The following table maps architectural elements to their implemented locations.
 One composition root accepts Storage and service factories, injects narrow required
 interfaces, and gives their provided service interfaces to ApplicationAPI.
 
-Stage 3 now implements shared domain/service/repository contracts, the
-ApplicationAPI facade entry contract and transport helpers, and factory-based
-composition at the stated locations. Actual business classes, HTTP social routes,
-Storage/database implementations, and requirement journeys remain planned. See
+The four business implementations, full ApplicationAPI facade/HTTP routes,
+Storage/database adapters and browser journeys are implemented. Runtime wiring
+in `auth-runtime.ts` invokes `composeApplication` with real factories; the older
+subset composition helpers remain available for focused use. See
 [contracts.md](contracts.md) for exact files, identity/DTO separation, atomic
 repository guarantees, import checking, and explicit limitations.
 
-| Architectural element | Target implementation |
+| Architectural element | Actual implementation |
 |---|---|
 | WebClient | `app/` pages and `src/ui/` React components |
 | ApplicationAPI | `app/api/**/route.ts` adapters plus `src/components/application-api/` facade |
@@ -303,9 +309,9 @@ of other components. Shared contracts must not depend on implementation modules.
 The database-client adapter remains part of Storage's boundary even if physically
 placed under `src/infrastructure/database/`. Import checks must enforce these rules.
 
-### Provisional requirement traceability
+### Implemented requirement traceability
 
-| ID | Components after ApplicationAPI | Main operations | Planned evidence |
+| ID | Components after ApplicationAPI | Main operations | Behavioral evidence |
 |---|---|---|---|
 | EF-01 | UserManager, Storage | register, authenticate, validateSession, logout | Account/session unit tests; persistence integration; browser login/logout |
 | EF-02 | UserManager, PostManager, Storage | validateSession, createPost | Post-kind validation; persisted text/image/link posts through UI |
@@ -313,10 +319,9 @@ placed under `src/infrastructure/database/`. Import checks must enforce these ru
 | EF-04 | UserManager, MessageService, Storage | validateSession, sendMessage, getConversation, getMessages | Exchange between two accounts; denial to a third user |
 | EF-05 | UserManager, FriendManager, Storage | validateSession, searchUsers, addFriend, removeFriend, getFriends | Mutuality; duplicate/self-add handling; removal on both sides |
 
-As code is written, add actual operation signatures, files, and test references.
 Matching folder names alone does not demonstrate conformance. The dedicated
 [traceability matrix](traceability.md) records provided/required ports, connector
-paths, planned code locations, and planned tests for EF-01 through EF-05.
+paths, actual code locations, and tests for EF-01 through EF-05.
 
 ## 8. ADL representation
 

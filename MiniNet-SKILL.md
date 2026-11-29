@@ -1,6 +1,6 @@
 ---
 name: mininet-codebase
-version: 1.8.0
+version: 1.9.0
 description: Instructions for an AI coding agent to design, implement, test, and document the MiniNet component-and-connector social-network prototype.
 language: en
 ---
@@ -23,7 +23,7 @@ Storage.posts and a narrow FriendLookup; messaging has no friendship dependency.
 Earlier subset factories remain available. See `docs/architecture/messages.md`
 for implemented messaging routes, membership checks and oldest-first pagination. See
 `docs/architecture/friends.md` for friend/search routes and ownership.
-Dynamic `/account`, `/friends` and `/feed` pages enter ApplicationAPI.requireIdentity;
+Dynamic `/account`, `/friends`, `/feed` and `/messages` pages enter ApplicationAPI.requireIdentity;
 login now lands on `/feed`. See `docs/architecture/posts-feed.md` for the three
 post kinds, 500-character text/caption and 2048-character HTTP(S) reference limits,
 friend-only pagination and safe media rendering. Business modules may use
@@ -33,6 +33,13 @@ Stage 6 adds `docker compose up --build` for the production local demo and
 `pnpm test:compose` for clean-source/container-recreation acceptance. See
 `docs/architecture/deployment.md`. Docker alone enables the teacher setup;
 the developer Node/pnpm workflow remains separate.
+
+Stage 10 consolidates all five functions in `tests/e2e/submission.spec.ts` and
+records the final audit in `docs/architecture/final-audit.md`. Submission sources:
+`docs/report/mininet-report.md` and its nine-page PDF, `docs/demo.md`, and rendered
+Mermaid exports under `docs/architecture/diagrams/`. Run the development-only
+`node scripts/audit-submission.mjs` after architectural/documentation changes.
+Keep sources/exports synchronized; never claim the unperformed ACME parser check passed.
 
 ## 0. Instructions to the coding agent
 

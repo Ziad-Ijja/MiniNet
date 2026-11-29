@@ -1,9 +1,10 @@
 # MiniNet implementation plan
 
-Status: Stages 1-9 completed. The foundation, typed contracts/composition, import
+Status: Stages 1-10 completed. The foundation, typed contracts/composition, import
 boundaries, PostgreSQL Storage, authentication vertical slice, and Docker
 reproduction, mutual friend management, publications and friend-only feed run.
-Private messaging also runs; Stage 10 final conformance/report/demo is next. Evidence is recorded in
+Private messaging runs; final conformance checks, report and demo guide are complete.
+Stage 10 passed parent review and publication is authorized. Evidence is recorded in
 [architecture/validation.md](architecture/validation.md) and [PROGRESS.md](PROGRESS.md).
 
 Architecture reference: [corrected C&C architecture](architecture/README.md).
@@ -48,7 +49,7 @@ explicitly document the remaining gap before building dependent work.
 | 7 | Complete mutual friend management | 5, 6 | Complete |
 | 8 | Publications and friends' feed | 7 | Complete |
 | 9 | Private messaging | 5, 6; follows 8 for delivery order | Complete |
-| 10 | Submission verification, report, and demonstration | 1-9 | Pending |
+| 10 | Submission verification, report, and demonstration | 1-9 | Complete |
 
 ## Stage 1 - Consolidate the architectural baseline
 
@@ -282,6 +283,14 @@ Completion gate: all five requirements work through the browser, documented
 architecture matches the implemented dependency graph, and another person can
 reproduce the demo from the written instructions.
 
+Stage 10 evidence (2026-11-29): integrated all-function browser journey; 189 unit,
+31 PostgreSQL and seven production-container browser tests; lint/typecheck/format,
+58-file boundaries, production builds and clean-volume/recreation proof passed.
+Nine-page French report and editable sources, visually inspected Mermaid exports,
+demo guide and final structural/source audit are available. See
+[final audit](architecture/final-audit.md). No independent human rehearsal,
+ACME parser validation or alternative-host runtime test is claimed.
+
 ## Scope control and progress recording
 
 - Maintain `docs/PROGRESS.md` as the shared current-status and handover record.
@@ -293,4 +302,5 @@ reproduce the demo from the written instructions.
   architecture and traceability in the same change.
 - Do not add a second backend framework, microservices, brokers, realtime features,
   upload storage, or recommendations without a separately agreed scope change.
-- The next implementation step is Stage 10; this document itself authorizes no coding.
+- All planned stages have satisfied their gates and passed parent review.
+  Further scope changes require explicit authorization.

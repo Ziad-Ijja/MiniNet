@@ -4,11 +4,12 @@ Last updated: 2026-11-29 (Europe/Paris).
 
 ## Current state
 
-- Phase: Stages 1-9 complete. Authentication, mutual friends/search, publications
+- Phase: Stages 1-10 complete. Authentication, mutual friends/search, publications
   and friend-only pagination run against Storage, including production Docker
   startup and persistent demo data. Stage 7 is pushed as `b5af5c8`; Stage 8 is
   reviewed and pushed as `40f4c30`. Stage 9 private messaging passed parent review
-  and its publication is authorized. Stage 10 final audit/report/demo is next.
+  and is pushed as `3352352`. Stage 10 final audit/report/demo passed parent review;
+  publication is authorized and recorded in Git history/the remote branch.
 - Active checkout: primary repository, `D:/Codebase/MiniNet`, branch `main`.
 - Workflow exception: the user requested remaining on `main` for now, without
   creating or switching to another worktree. Normal Gitflow rules remain in
@@ -26,6 +27,8 @@ Last updated: 2026-11-29 (Europe/Paris).
 - Stage 7 details: [friend management guide](architecture/friends.md).
 - Stage 8 details: [posts and feed guide](architecture/posts-feed.md).
 - Stage 9 details: [private messaging guide](architecture/messages.md).
+- Stage 10 deliverables: [final audit](architecture/final-audit.md),
+  [nine-page French report and sources](report/README.md), [demo guide](demo.md).
 - Original assignment and course PDFs: [reference index](references/README.md),
   versioned in `docs/references/` for consultation when requirements are unclear.
 - Delivery sequence and acceptance gates: [implementation plan](IMPLEMENTATION_PLAN.md).
@@ -44,7 +47,7 @@ Last updated: 2026-11-29 (Europe/Paris).
 
 | Stage | Status | Completed evidence | Remaining work |
 |---|---|---|---|
-| 1 - Architecture | Complete | Corrected architecture/diagrams; standalone ACME; dedicated planned traceability; aligned MiniNet skill; source/BNF review and passing structural checks | No Stage 1 gate work remains; actual ACME parser validation and Mermaid visual rendering remain explicit limitations |
+| 1 - Architecture | Complete | Corrected architecture/diagrams; standalone ACME; traceability; aligned MiniNet skill; source/BNF review and structural checks; Mermaid rendered/inspected in Stage 10 | No Stage 1 gate work remains; actual ACME parser validation remains an explicit limitation |
 | 2 - Scaffold | Complete | Runnable Next.js/React/Tailwind landing; strict TS; pinned dependencies/lockfile; lint/format/Vitest; server env validation; healthy local PostgreSQL; setup README; passing checks | No Stage 2 gate work remains; full application packaging is Stage 6 |
 | 3 - Contracts | Complete | Framework-independent domain/service/repository contracts; safe transport helpers; typed factory composition; AST boundary checker and negative tests; all checks passed | No Stage 3 gate work remains; implementations and runtime security remain later stages |
 | 4 - Storage | Complete | Six-model Prisma schema/migration; typed repositories; canonical/participant constraints; atomic concurrent writes; scoped keyset cursors; repeatable seed; 74 unit and 11 isolated integration tests; actual restart proof | No Stage 4 gate work remains; business authentication/authorization remains Stage 5+ |
@@ -53,24 +56,24 @@ Last updated: 2026-11-29 (Europe/Paris).
 | 7 - Friends | Complete | Real FriendManager and partial composition; safe search/friend routes; protected UI; 128 unit, 21 DB and 4 container browser tests; production build, startup/recreation/session persistence; parent review passed | No Stage 7 gate work remains; publication authorized |
 | 8 - Posts/feed | Complete | Real PostManager through narrow FriendLookup; strict authenticated routes; protected composer/feed; 167 unit, 26 DB and 5 production-container browser tests; actual recreation/session persistence; pushed `40f4c30` | No Stage 8 gate work remains |
 | 9 - Messaging | Complete | Real MessageService/full composition; strict routes and protected UI; 189 unit, 31 DB and six container browser tests; both participants reread new exchange after recreation; parent review passed | No Stage 9 gate work remains; publication authorized |
-| 10 - Submission | Pending | Deliverable expectations documented | Full checks, clean installation, final report, demo script and traceability audit |
+| 10 - Submission | Complete | Integrated all-function journey; 189 unit/31 DB/7 container browser tests; production build/restart gates; 9-page rendered report, demo, traceability/structural/security audit; parent review passed | Human rehearsal; parser and alternative-host limitations remain explicit |
 
 ## Next concrete actions
 
-1. Stage 8 passed parent review; Git history and the remote branch record its
-   publication. Preserve the recorded acceptance evidence.
-2. Stage 9 passed parent review; Git history and the remote record publication.
-   Continue with authorized Stage 10 conformance/report/demo delegation.
+1. All ten stages passed review; preserve the published acceptance/report evidence.
+2. Rehearse `docs/demo.md` with independent browser profiles before presenting;
+   no additional implementation stage is planned.
 3. Preserve the current `main` checkout exception until the user changes it.
-4. Replace planned code/test references with actual evidence as subsequent stages
-   are implemented; run a compatible ACME parser if tooling later becomes available.
+4. Run a compatible ACME parser if tooling later becomes available; record any
+   teacher-PC rehearsal and additional platform checks without assuming success.
 
 ## Limitations and open verification
 
 - ACME source was reviewed against the published CMU Acme/Armani BNF and passed
   structural cross-document checks, but was not validated by an ACME parser.
   No configured parser or command named acme/acmecheck/AcmeStudio was found.
-  Mermaid diagram sources were structurally checked, not visually rendered.
+  Mermaid diagrams were subsequently rendered and visually inspected in Stage 10;
+  their editable sources and PNG/SVG exports are tracked.
 - The app contains a landing page/environment configuration plus typed domain and
   component/repository contracts, transport helpers, factory wiring, and static
   dependency checks, plus schema/migrations and Prisma repository implementations.
@@ -783,6 +786,86 @@ Last updated: 2026-11-29 (Europe/Paris).
 - Publish reviewed Stage 9; delegate Stage 10 final conformance audit, complete
   browser journey, report and demo instructions. Stage 10 changes remain subject
   to review; existing parser/diagram/alternative-host limitations are explicit.
+
+### 2026-11-29 - Stage 10 submission preparation started
+
+- Agent / branch / worktree: `stage_10_submission`, `main`, primary checkout
+  `D:/Codebase/MiniNet`; no commit/push or branch/worktree change.
+- Stage 9 is published as `3352352`. Read the rules, MiniNet skill, stage gate,
+  progress, corrected architecture and current traceability. Applying the PDF
+  workflow for a French report with editable source and rendered visual checks.
+- Auditing all five implemented functions and actual dependency graph; adding one
+  complete cross-feature browser scenario and repeatable 10-15 minute demo guide.
+  Final verification/report/diagram rendering are in progress, not yet complete.
+- Next: consult original assignment deliverables, implement the integrated journey,
+  render report/diagrams and run the final isolated production acceptance gates.
+
+### 2026-11-29 - Stage 10 final conformance and submission completed
+
+- Agent / branch / worktree: `stage_10_submission`, `main`, primary checkout
+  `D:/Codebase/MiniNet`; no branch/worktree switch, commit, staging or push.
+- Consulted assignment PDF pp.1-2 and visually inspected p.2: five functions,
+  architecture/ADL/diagram/code traceability, 8-10 page report and 10-15 minute demo.
+  Course p.2 interfaces/composition and scanned diagrams inspected; p.9 model /
+  structure / behavior read. No new feature interpretation or invented identities.
+- Added `tests/e2e/submission.spec.ts`: one browser registration/login, friendship,
+  publication/contact feed, private exchange, outsider denial, friendship removal,
+  preserved message access and logout journey. Existing focused coverage retained.
+- Actual passing final checks: lint; typecheck; format; 189 unit tests; 58-file
+  boundaries; 31 isolated PostgreSQL tests (restart retained 59 users/counts/IDs);
+  seven production-container Chromium journeys; fresh-source/empty-volume startup;
+  repeat initialization, actual app/DB recreation and both participants rereading
+  newly exchanged message IDs/content; session retention/logout; local production
+  build. Final ignored stage10 integration/Compose/build logs end exit 0.
+- Docker fixture/log `mininet-compose-test-1d66a85a99764c74a99152f8db5ff884`;
+  DB project `mininet-test-a591f6dd3a144287b78182765971d017`. Owned resources cleaned;
+  normal caches/ignored source/log/QA artifacts remain. No developer DB reset or
+  unrelated cleanup. No application/test acceptance failure occurred in Stage 10.
+- Fixed stale planned/implemented wording, actor/repository sequence arguments,
+  and optional profile/post operation annotations in architecture/ACME. Topology
+  unchanged: 8 elements, 19 ports, 11 connectors, 22 resolved attachments. No
+  functional/API/schema/dependency change; existing composition comment clarified.
+- `scripts/audit-submission.mjs` checks model endpoints/graph/source exports/local
+  links and common credential/env patterns; manual source audit confirms Storage
+  ownership, session-derived callers, narrow FriendLookup and message privacy.
+  It is not an ACME parser, sandbox or exhaustive secret scan; no such claims made.
+- Added `docs/demo.md`, nine-page French `docs/report/mininet-report.md` and PDF,
+  editable/export guide plus `scripts/build-report.py`. PDF has 2,400 extracted
+  words; all nine Poppler PNG pages inspected, no clipping/overlap/missing content.
+  Both architecture Mermaid sources rendered with local Mermaid 11.12.1 using
+  `scripts/render-architecture.mjs`; .mmd/SVG/PNG deliverables inspected and tracked.
+  Temporary tooling/QA stays ignored; teacher startup still requires only Docker.
+- Updated README, skill 1.9.0, plan/status, architecture/traceability/validation and
+  final-audit guide. Original PDFs, AGENTS, lockfile, Prisma schema/migration and
+  previous dated handovers preserved. Report makes team choices/scope explicit.
+- Final lint after adding the audit helper found one unused local variable;
+  removed it and reran lint successfully. No application behavior changed.
+- Remaining: parent review/publication and oral rehearsal. ACME parser validation,
+  ARM/native Linux/macOS host execution and another human's rehearsal are not
+  claimed. No additional planned implementation stage remains.
+
+### 2026-11-29 - Final parent review and publication
+
+- Agent / branch / worktree: parent agent, `main`, primary checkout
+  `D:/Codebase/MiniNet`; user authorized the final push.
+- Reviewed integrated browser journey, final audit/demo/export documentation,
+  descriptive ACME corrections and composition comment. No blocking findings.
+  Sampled rendered report page 5 visually; subagent's all-nine-page QA is recorded.
+- Confirmed all 68 application/browser/packaging files match the successful final
+  acceptance fixture. Reviewed exit-0 Docker evidence and retained the completed
+  189-unit/31-DB/seven-browser/static/build checks without redundant reruns.
+- Independently ran submission audit (8 elements/19 ports/11 connectors/22
+  attachments, rendered-source synchronization, 112 local links, credential/env
+  checks), 58-file boundaries and whitespace checks: passed. Docker inventory is
+  empty; origin fetched and main had no divergence before publication.
+- All planned implementation stages are complete. Remaining practical work:
+  oral rehearsal and teacher-PC reproduction; compatible ACME parser validation
+  and alternative host execution remain explicitly unverified. Git history and
+  remote branch record publication; no additional implementation stage started.
+- Staging exposed inherited PDF text treatment (`diff=astextplain`) and CRLF
+  conversion warnings. Added `.gitattributes` with `*.pdf binary`, restaged the
+  new report without text conversion and checked its index hash against raw file
+  bytes. Original reference PDFs were not restaged or modified.
 
 ## Handover entry template
 
