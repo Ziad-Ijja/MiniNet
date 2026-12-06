@@ -880,3 +880,19 @@ Append an entry for each subsequent working session or meaningful handoff:
 - Remaining / blockers:
 - Next concrete action:
 ```
+
+### 2026-12-06 - Simplification du README racine
+- Agent / branche / worktree : agent principal, `main`, checkout principal `C:\dev\VisualStudioCode\coding\MiniNet`, conformément à l’exception utilisateur toujours active.
+- Stage et statut : documentation; stages 1-10 restent complets, aucun statut de stage modifié.
+- Terminé : README racine condensé aux trois éléments demandés (description du réseau social, commande Docker Compose et architecture C&C), avec diagramme Mermaid des six composants et leurs relations principales.
+- Vérification : lecture préalable de `AGENTS.md`, `MiniNet-SKILL.md`, du plan, du dernier suivi, de l’architecture et de l’ancien README; `git status`, branches et worktrees consultés. Aucun test exécuté (modification documentaire uniquement).
+- Restant / blocages : rien pour cette demande.
+- Prochaine action : aucune.
+
+### 2026-12-06 - README architecture and local setup expanded
+- Agent / branch / worktree: primary agent, `main`, primary checkout `C:\dev\VisualStudioCode\coding\MiniNet`, under the user's active main-checkout exception.
+- Stage and status: documentation only; stages 1-10 remain complete.
+- Completed: expanded root README with component responsibilities, request and persistence flow, Docker startup, and local Node/PostgreSQL setup. Clarified that `pnpm db:up` uses Docker for PostgreSQL and documented using an independently installed PostgreSQL when avoiding Docker entirely.
+- Verification: reviewed `package.json`, `.env.example`, deployment guide, prior progress, and architecture baseline. Ran `git diff --check`; no tests run for this documentation change.
+- Remaining / blockers: none for the request.
+- Next concrete action: none.
