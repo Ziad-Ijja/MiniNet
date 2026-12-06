@@ -7,6 +7,16 @@ language: en
 
 # MiniNet — Codebase Generation Skill
 
+## Active user scope override (2026-12-06)
+
+The user clarified that MiniNet is coursework focused on architecture design and a
+minimal prototype, not a maintained production application. Automated unit,
+integration, and browser suites and their dedicated tooling have been removed.
+This explicit decision supersedes test and lint/format tooling requirements in
+this historical implementation guide. Preserve the running app, required runtime
+configuration, architecture artifacts, and requirement-to-code traceability.
+Historical validation records describe checks run before the tooling was removed.
+
 > **Purpose:** This file is the implementation brief and operating contract for an AI coding agent. Follow it when creating or modifying the MiniNet repository. The result must be a working, understandable prototype whose code structure can be traced back to the component-and-connector (C&C) architecture.
 
 Read `AGENTS.md`, `docs/PROGRESS.md`, `docs/IMPLEMENTATION_PLAN.md`, and
@@ -28,18 +38,14 @@ login now lands on `/feed`. See `docs/architecture/posts-feed.md` for the three
 post kinds, 500-character text/caption and 2048-character HTTP(S) reference limits,
 friend-only pagination and safe media rendering. Business modules may use
 Zod alone as a neutral validator; shared contracts remain dependency free.
-`pnpm test:e2e` and `pnpm test:auth` run the same isolated auth/browser pipeline.
-Stage 6 adds `docker compose up --build` for the production local demo and
-`pnpm test:compose` for clean-source/container-recreation acceptance. See
-`docs/architecture/deployment.md`. Docker alone enables the teacher setup;
-the developer Node/pnpm workflow remains separate.
+Stage 6 adds `docker compose up --build` for the production local demo. See
+`docs/architecture/deployment.md`. Docker alone enables the teacher setup; the
+developer Node/pnpm workflow remains separate.
 
-Stage 10 consolidates all five functions in `tests/e2e/submission.spec.ts` and
-records the final audit in `docs/architecture/final-audit.md`. Submission sources:
+Stage 10 records the historical final audit in `docs/architecture/final-audit.md`. Submission sources:
 `docs/report/mininet-report.md` and its nine-page PDF, `docs/demo.md`, and rendered
-Mermaid exports under `docs/architecture/diagrams/`. Run the development-only
-`node scripts/audit-submission.mjs` after architectural/documentation changes.
-Keep sources/exports synchronized; never claim the unperformed ACME parser check passed.
+Mermaid exports under `docs/architecture/diagrams/`. Keep sources/exports
+synchronized; never claim the unperformed ACME parser check passed.
 
 ## 0. Instructions to the coding agent
 

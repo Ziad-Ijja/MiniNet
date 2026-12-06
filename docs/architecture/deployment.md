@@ -78,32 +78,12 @@ credentials, sessions, or tables.
 The demo defaults to project `mininet-demo`, while `compose.dev.yaml` defaults to
 `mininet-dev`. `COMPOSE_PROJECT_NAME` can override either. Give concurrent checkouts
 different names/ports; keep the same project name to reconnect to an existing
-volume. The existing `compose.test.yaml` integration runner continues to own a
-separate uniquely named test database/project and its own cleanup.
+volume. The test-only Compose project was removed on 2026-12-06 at the user's
+request; only the demo and developer database configurations remain.
 
-## Acceptance evidence
+## Historical acceptance evidence
 
-`pnpm test:compose` implements the packaging gate in
-[`scripts/test-compose.mjs`](../../scripts/test-compose.mjs). It copies current
-tracked/unignored source into `output/mininet-compose-test-<uuid>/` without `.env`,
-`node_modules`, `.next`, `.git`, or worktrees. This represents a clean checkout
-including the reviewed pending packaging change. It sets only a unique Compose
-project name and free localhost port; it uses the actual default Compose file and
-literal `docker compose up --build` command.
-
-It checks healthy production services and successful initialization, demo login,
-guest/origin denial and cookie flags, and all current Chromium journeys (six after Stage 9)
-against the container. It compares row counts and a user-ID fingerprint after
-repeated initialization, then performs `down` without deleting the volume and
-starts again. New container IDs prove actual recreation; the same session remains
-valid and can then be revoked by logout. Stage 9 also exchanges new private messages
-and both participants reread their exact IDs/content after recreation. Host-side acceptance requests
-close their connections to avoid stale keep-alive sockets across synchronous
-browser/Compose subprocesses. Ownership labels are verified before
-removing only the disposable project's containers/network/volume. Source snapshots
-and logs stay ignored for inspection; there is no broad Docker cleanup.
-
-Actual execution results are recorded in [PROGRESS.md](../PROGRESS.md) and
-[validation.md](validation.md). Images include manifests for multiple architectures;
-an amd64 run does not claim an ARM runtime test. Final full-project verification,
-social features, and architecture parser/diagram limitations remain separate gates.
+Automated acceptance suites and their dedicated runner were removed on 2026-12-06
+at the user's request. Earlier successful clean-volume and restart checks remain
+recorded in [PROGRESS.md](../PROGRESS.md) and [validation.md](validation.md) as
+historical evidence, not as commands available in the delivered prototype.

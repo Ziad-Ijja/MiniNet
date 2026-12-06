@@ -19,6 +19,12 @@ another branch or worktree. Keep that exception in effect for now, until the use
 changes it; do not silently switch worktrees. The normal Gitflow policy remains
 recorded in AGENTS.md.
 
+Current scope decision (2026-12-06): the user clarified that the goal is a clear
+architecture design and a minimal prototype, not a maintained production app.
+Automated test suites and test/lint/format tooling were removed; preserve the
+architecture-to-code traceability, static boundary checker, and files required to
+run the prototype. Earlier stage gates and validation entries are historical.
+
 ## Delivery strategy
 
 Build a modular monolith using Next.js App Router, React, strict TypeScript,

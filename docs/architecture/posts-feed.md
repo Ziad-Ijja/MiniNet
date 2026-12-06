@@ -70,18 +70,8 @@ states, Refresh feed, and Load more. Refresh/reload obtains changes by other use
 realtime synchronization remains outside scope. Before hydration, submit is
 disabled and its explicit POST fallback cannot leak publication text into a GET URL.
 
-## Verification paths
+## Verification status
 
-- `tests/unit/posts.test.ts`: kind/URL/length rules, caller/guest/origin denial,
-  bounded transport pages, safe DTOs and fresh narrow lookup per page.
-- `tests/integration/posts.test.ts`: real all-kind persistence, author restriction,
-  tied timestamp ordering across pages, scope invalidation after friend removal,
-  unrelated/own-post isolation and revoked-session denial.
-- `tests/e2e/posts.spec.ts`: A publishes text/image/link; friend B sees all three
-  and paginates; unrelated C sees none. Covers plain-text rendering, safe external
-  links, forged authors, old cursor denial after removal and mobile layout.
-- `pnpm test:compose` includes those journeys in the actual production container,
-  retaining migration/seed/recreation/persistence checks.
-
-Actual outcomes and remaining limitations are recorded in
-[PROGRESS.md](../PROGRESS.md) and [validation.md](validation.md).
+Automated unit, integration, and browser suites were removed on 2026-12-06 at the
+user's request. Earlier successful check results are historical; the prototype
+does not ship a test harness.

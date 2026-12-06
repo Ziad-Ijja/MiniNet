@@ -10,23 +10,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint . --max-warnings=0",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "typecheck": "next typegen && tsc --noEmit",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "test": "vitest run",
-    "test:watch": "vitest",
     "db:up": "docker compose -f compose.dev.yaml up -d --wait db",
     "db:down": "docker compose -f compose.dev.yaml down",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:seed": "prisma db seed",
-    "test:integration": "node scripts/test-storage.mjs",
-    "test:auth": "node scripts/test-storage.mjs --auth",
-    "test:e2e": "node scripts/test-storage.mjs --auth",
-    "test:compose": "node scripts/test-compose.mjs"
+    "db:seed": "prisma db seed"
   },
   "dependencies": {
     "@node-rs/argon2": "2.2.2",
@@ -40,21 +31,16 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "22.20.7",
     "@types/pg": "8.23.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "dotenv": "18.0.10",
-    "eslint": "9.39.5",
-    "eslint-config-next": "16.4.6",
     "postcss": "8.5.34",
-    "prettier": "3.10.1",
     "prisma": "7.10.1",
     "tailwindcss": "4.3.5",
     "tsx": "4.23.15",
-    "typescript": "5.9.3",
-    "vitest": "5.1.2"
+    "typescript": "5.9.3"
   }
 }

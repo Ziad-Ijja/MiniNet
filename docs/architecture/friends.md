@@ -62,17 +62,8 @@ labels actions by username, focuses errors, announces updates and supports mobil
 wrapping. The existing account landing links to `/friends`. Without JavaScript,
 the page explains that managing friends requires JavaScript.
 
-## Verification
+## Verification status
 
-- `tests/unit/friends.test.ts`: target/self validation, missing target, actor-scoped
-  operations, narrow lookup, public mapping, forged callers, guest denial, strict
-  query/origin handling and no-store responses.
-- `tests/integration/friends.test.ts`: real canonical concurrent adds, mutual
-  removal/idempotency, unrelated-pair isolation, missing/self targets, public search,
-  session validation/revocation and forged caller denial.
-- `tests/e2e/friends.spec.ts`: two separately authenticated browser contexts add,
-  refresh and remove on both accounts; real HTTP denial and DTO checks; empty search
-  and mobile overflow checks. Existing authentication journeys continue running.
-- `pnpm test:compose` includes every browser journey against the production image
-  and retains migration/seed/recreation/session acceptance. Actual execution status
-  and limitations are recorded in [PROGRESS.md](../PROGRESS.md).
+Automated unit, integration, and browser suites were removed on 2026-12-06 at the
+user's request. Earlier successful check results are historical; the prototype
+does not ship a test harness.

@@ -6,6 +6,19 @@ baseline and resolves inconsistencies in the implementation brief. Follow explic
 user instructions about scope; a planning or review request does not authorize
 implementation. Preserve existing work and inspect the repository before editing.
 
+## Current explicit scope decision (2026-12-06)
+
+The user's current goal is an architecture coursework deliverable and a minimal
+prototype, not a maintained production application. Automated unit, integration,
+and browser test suites and their dedicated tooling have been removed at the user's
+request. This decision supersedes test-suite requirements below. Preserve the
+architecture-to-code traceability, runtime configuration, and static component
+boundary checker; do not reintroduce test suites unless the user asks. Historical
+test results in earlier progress entries describe checks that were run before the
+suites were removed. The assignment brief (pp. 1-2) requires a conforming prototype
+and architecture-to-code traceability, but does not list automated tests as a
+deliverable.
+
 ## Authoritative course and assignment references
 
 - The original PDFs are versioned in `docs/references/` so every checkout has
@@ -115,7 +128,7 @@ implementation. Preserve existing work and inspect the repository before editing
 - Supply an architectural description using an ADL such as ACME, together with
   diagrams illustrating the relationships. A folder tree alone is insufficient.
 - The prototype must conform to the documented architecture. Demonstrate
-  traceability from requirements to components, ports/connectors, code, and tests.
+  traceability from requirements to components, ports/connectors, and code.
 - Cover all five functions: registration/authentication, short posts (text, image,
   or link), a contacts' feed, private messaging, and adding/removing friends.
 
@@ -125,7 +138,8 @@ These are team design decisions, not technologies mandated by the assignment:
 
 - Next.js App Router, React, strict TypeScript, and pnpm with a committed lockfile.
 - PostgreSQL, with Prisma encapsulated by Storage.
-- Zod for runtime input validation; Vitest and Playwright for verification.
+- Zod for runtime input validation. Automated test tooling was removed by the
+  current user scope decision above.
 - Opaque server-side sessions in HTTP-only cookies and Argon2id password hashing.
 - Docker Compose for reproducible execution on the teacher's computer.
 - Use compatible stable versions and record actual versions. Do not use unbounded
@@ -161,8 +175,8 @@ Implement one modular monolith with six core logical components:
   adapter belong to the Storage implementation boundary, even if infrastructure
   files live in a separate directory.
 - Shared contracts must use framework-independent domain types, not Prisma types.
-- Wire implementations in one composition root. Inject required interfaces so
-  tests can supply fakes. Add import-boundary checks; interfaces alone do not
+- Wire implementations in one composition root. Inject required interfaces.
+  Add import-boundary checks; interfaces alone do not
   enforce encapsulation.
 - Keep domain rules and resource authorization in the responsible business
   component. UI and route handlers must not duplicate them.
@@ -206,7 +220,7 @@ Implement one modular monolith with six core logical components:
 ## Documentation and architecture changes
 
 - Maintain editable diagram sources, `docs/architecture/mininet.acme`, component
-  and connector documentation, and a requirement-to-code-to-test traceability table.
+  and connector documentation, and a requirement-to-code traceability table.
 - Keep ports, operation names, connector roles, attachments, diagrams, and actual
   imports consistent. Include logout/revocation in UserServices.
 - Correct the source drafts' known issues: FriendLookup targets FriendManager;
@@ -216,7 +230,7 @@ Implement one modular monolith with six core logical components:
   architectural modification. Do not silently introduce dependencies.
 - Do not claim ACME parser validation without running a parser successfully.
   Descriptive properties do not automatically verify interface compatibility.
-- Keep the report a living document and replace planned paths with real code/test
+- Keep the report a living document and replace planned paths with real code
   references as implementation proceeds.
 
 ## Reproduction and verification
@@ -232,11 +246,10 @@ Implement one modular monolith with six core logical components:
 - Document prerequisites, startup, shutdown, demo accounts, and a separately
   labelled destructive reset. Never reset a developer's database to run tests.
 - Verify from a fresh database volume as well as across restarts.
-- Run relevant unit/integration tests as features are added. Test access denial,
-  friend-feed isolation, and conversation privacy, not just successful requests.
-- Before declaring the prototype complete, run lint, type-checking, tests,
-  architectural boundary checks, browser journeys, and the production build.
-  Report actual results and clearly identify checks not run.
+- The current user scope decision above removes the automated test suites and
+  their run requirements. Keep security and privacy rules implemented in their
+  responsible components; the architecture-to-code mapping remains part of the
+  coursework deliverable.
 - Work in staged, testable increments. Complete authentication and reproducible
   packaging early, then friends, posts/feed, and messaging.
 - Keep the MVP small. Microservices, brokers, recommendations, distributed

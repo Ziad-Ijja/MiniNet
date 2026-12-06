@@ -66,7 +66,6 @@ function Publication({ post }: { post: PostDto }) {
         <div className="mt-4">
           {!imageFailed ? (
             // Browser loads the reference directly; no server proxy or upload service.
-            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={post.url}
               alt={post.text || "Image shared by a friend"}

@@ -1,6 +1,7 @@
 # Explicit native/runtime install-script allowlist; no blanket approval.
 packages:
   - .
+autoInstallPeers: false
 allowBuilds:
   esbuild: true
   prisma: true

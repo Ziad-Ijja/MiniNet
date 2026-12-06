@@ -153,11 +153,7 @@ Rules enforce:
 The check is a source dependency policy, not a security sandbox, whole-program
 proof, or proof that every route actually delegates. It does not analyze eval,
 custom loaders, arbitrary package internals, or semantic authorization decisions.
-External dependency behavior and route/domain behavior still require code review
-and tests. Application entry/delegation tests must be added when routes exist.
-
-`tests/unit/boundaries.test.mjs` includes negative fixtures and a real-repository
-graph check. `tests/unit/composition.test.ts` tests exact dependency wiring and
-narrowness. `tests/unit/application-boundary.test.ts` tests safe DTO whitelisting,
-sanitized errors, and bounded pagination. These verify Stage 3 mechanisms; they
-are not evidence that EF-01 through EF-05 already work.
+External dependency behavior and route/domain behavior are visible in the source
+and architecture mapping. Automated test suites were removed on 2026-12-06 at the
+user's request. The static dependency-policy checker remains available as
+`pnpm check:boundaries` because it directly documents the component separation.

@@ -52,17 +52,8 @@ User content is rendered as text, with wrapping, labels, focused error feedback
 and announced status. Account/feed navigation links to Messages. The existing
 rose/navy visual system and mobile layout remain in place.
 
-## Verification
+## Verification status
 
-- `tests/unit/messages.test.ts`: validation, actor-scoped writes, missing targets,
-  participant checks before reads, strict transport, guest/spoof/origin denial.
-- `tests/integration/messages.test.ts`: concurrent first-message atomicity,
-  canonical pair, participant isolation, timestamp ties, bounded scoped cursors,
-  no invalid empty conversation and friendship-removal continuity.
-- `tests/e2e/messages.spec.ts`: two-context exchange, third-context denial,
-  literal text rendering, reload, pagination and mobile layout.
-- `scripts/test-compose.mjs`: both demo participants reread their newly exchanged
-  messages by ID/content after actual app/database recreation, beyond row counts.
-
-Actual checks/outcomes are recorded in [PROGRESS.md](../PROGRESS.md) and
-[validation.md](validation.md). Final report/demo/conformance audit remains Stage 10.
+Automated unit, integration, and browser suites were removed on 2026-12-06 at the
+user's request. Earlier successful check results are historical; the prototype
+does not ship a test harness.

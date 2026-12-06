@@ -59,9 +59,9 @@ not separately deployed microservices. WebClient and PostgreSQL are boundary and
 infrastructure elements outside the six core server-side components.
 
 Use Zod for runtime boundary validation, opaque server-side sessions in HTTP-only
-cookies, Argon2id password hashing, Vitest, Playwright, and Docker Compose. Record
-compatible installed versions when scaffolding; this document does not prescribe
-unverified version numbers.
+cookies, Argon2id password hashing, and Docker Compose. Automated test tooling was
+removed on 2026-12-06 at the user's request; historical check results are recorded
+in the progress log and are not part of the current prototype.
 
 ## 3. Components and ports
 

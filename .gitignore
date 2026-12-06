@@ -6,11 +6,7 @@ node_modules/
 .next/
 out/
 dist/
-coverage/
-playwright-report/
-test-results/
 /output/
-.playwright-cli/
 *.tsbuildinfo
 *.log
 

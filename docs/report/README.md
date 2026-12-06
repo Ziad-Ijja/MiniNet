@@ -8,7 +8,11 @@
 
 The source PDFs under `docs/references/` are unchanged. The report/exported
 diagrams are intentional tracked submission deliverables; reference extractions,
-rendered QA pages, tool downloads and test logs stay in ignored `output/`.
+rendered QA pages and tool downloads stay in ignored `output/`.
+
+The report and its editable source document the submitted state as of 2026-11-29.
+Their test tooling and results are historical; automated test suites were removed
+from the prototype on 2026-12-06 at the user's request.
 
 ## Regenerate the report (development only)
 
@@ -24,26 +28,9 @@ The script checks that the export contains nine pages. Inspect the PNG pages aft
 editing; a page count alone cannot establish readable layout. Fonts use PDF's
 standard Helvetica/Courier with French accents, without downloading remote fonts.
 
-## Regenerate diagrams after changing the architecture
+## Architecture diagrams
 
-The authoritative editable Mermaid blocks are in `docs/architecture/README.md`.
-`scripts/render-architecture.mjs` extracts both blocks and renders matching `.mmd`,
-SVG and PNG exports under `docs/architecture/diagrams/`, using Playwright Chromium
-and a local Mermaid **11.12.1** browser bundle. It never accesses a remote renderer.
-
-One preparation method, from the repository root (requires Node/pnpm/npm and tar):
-
-```sh
-pnpm exec playwright install chromium
-mkdir -p output/stage10/mermaid
-npm pack mermaid@11.12.1 --pack-destination output/stage10
-tar -xf output/stage10/mermaid-11.12.1.tgz -C output/stage10/mermaid
-node scripts/render-architecture.mjs output/stage10/mermaid/package/dist/mermaid.min.js
-python scripts/build-report.py
-```
-
-On PowerShell, replace `mkdir -p` with
-`New-Item -ItemType Directory -Force output/stage10/mermaid`. The temporary Mermaid
-package is outside the application dependency graph and does not alter its lockfile.
-Inspect both SVG/PNG diagrams and the rebuilt PDF. Rendering is not ACME validation;
-the parser limitation remains explicit in the report and validation record.
+Edit the Mermaid sources in `docs/architecture/README.md`. The checked-in `.mmd`,
+SVG, and PNG files are presentation exports. Diagram rendering tools are not part
+of the prototype dependencies. Rendering does not validate the ACME model; the
+parser limitation remains explicit in the report and validation record.

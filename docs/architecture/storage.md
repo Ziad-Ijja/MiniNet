@@ -24,8 +24,8 @@ after installing or changing the schema. No generated client is committed.
 The adapter uses PrismaPg and a bounded pool. Creation and lifecycle ownership
 are explicit: call `createDatabaseClient(url)` once for the owning server lifecycle,
 construct `new PrismaStorage(client)`, and disconnect when that lifecycle ends.
-Both modules retain the real `server-only` marker. Tests replace only that marker
-with a no-op alias in Vitest; production imports remain protected.
+Both modules retain the real `server-only` marker, so Next.js keeps the database
+client on the server side.
 
 ## Relational model and integrity
 
@@ -122,19 +122,10 @@ documented for local demo use in the root README, never printed in seed logs.
 The image points to `http://localhost:3000/icon.svg`, an existing local asset; change
 the reference if demonstrating on another origin. No sessions are seeded.
 
-`pnpm test:integration` owns a fresh random Compose project and test database,
-publishes PostgreSQL on a dynamic localhost port, generates the client, applies
-the initial migration to the empty database, checks migration status, runs the
-real seed CLI twice, and executes repository tests. The test suite independently
-checks the database name and connection identity. It never truncates/resets a
-developer database. Cleanup verifies the owned project's container label/database
-before removing only that project's disposable container/volume.
-
-After tests, the runner compares persisted data before and after a real database
-container restart. Dynamic host port bindings are re-resolved after restart.
-This is separate from the integration test that opens a fresh client connection.
-Run Docker Desktop/Linux containers first; first use needs image/network access.
-Failure must be reported as a failure, not silently skipped when Docker is absent.
+The isolated integration-test runner and its Compose configuration were removed on
+2026-12-06 at the user's request. Earlier migration, seed, and database-restart
+results in the progress log are historical; no integration-test runner is shipped.
+For a local demo, use the standard deployment instructions in the root README.
 
 ## Primary references
 

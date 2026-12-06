@@ -1,6 +1,6 @@
 # MiniNet progress and handover
 
-Last updated: 2026-11-29 (Europe/Paris).
+Last updated: 2026-12-06 (Europe/Paris).
 
 ## Current state
 
@@ -10,12 +10,18 @@ Last updated: 2026-11-29 (Europe/Paris).
   reviewed and pushed as `40f4c30`. Stage 9 private messaging passed parent review
   and is pushed as `3352352`. Stage 10 final audit/report/demo passed parent review;
   publication is authorized and recorded in Git history/the remote branch.
-- Active checkout: primary repository, `D:/Codebase/MiniNet`, branch `main`.
+- Active checkout: primary repository, `C:/dev/VisualStudioCode/coding/MiniNet`, branch `main`.
 - Workflow exception: the user requested remaining on `main` for now, without
   creating or switching to another worktree. Normal Gitflow rules remain in
   [AGENTS.md](../AGENTS.md) for when this exception ends.
-- Agreed stack: Next.js App Router, React, strict TypeScript, PostgreSQL, Prisma,
-  opaque server-side sessions, Vitest, Playwright, and Docker Compose.
+- Current scope decision: the user says the objective is architecture design and
+  a minimal prototype, not a maintained production application. Automated test
+  suites and test/lint/format tooling have been removed; architecture-to-code
+  traceability, runtime configuration, and the static boundary checker remain.
+  Historical verification entries predate this decision.
+- Runtime stack: Next.js App Router, React, strict TypeScript, PostgreSQL, Prisma,
+  opaque server-side sessions, and Docker Compose. Automated test tooling was
+  removed under the current scope decision.
 - Architecture baseline: [corrected architecture](architecture/README.md).
 - Stage 1 deliverables: [ACME model](architecture/mininet.acme),
   [traceability matrix](architecture/traceability.md), and
@@ -896,3 +902,11 @@ Append an entry for each subsequent working session or meaningful handoff:
 - Verification: reviewed `package.json`, `.env.example`, deployment guide, prior progress, and architecture baseline. Ran `git diff --check`; no tests run for this documentation change.
 - Remaining / blockers: none for the request.
 - Next concrete action: none.
+
+### 2026-12-06 - Reduce prototype and remove automated test tooling
+- Agent / branch / worktree: primary agent, `main`, primary checkout `C:\\dev\\VisualStudioCode\\coding\\MiniNet`; the user's main-checkout exception remains active.
+- Stage and status: scope reduction after Stages 1-10; historical stages remain complete, but their automated test suites are no longer included in the delivered prototype.
+- Completed: removed `tests/`, test-only Compose setup, Vitest/Playwright configs and runner scripts; removed Vitest, Playwright, ESLint, and Prettier dependencies/scripts and their configs. Kept build/runtime configs, TypeScript, Prisma, and the static architecture boundary checker. Simplified traceability to requirement -> components/connectors -> code; revised the demo guide and report README to distinguish historical verification. Removed the Mermaid renderer and one-off submission audit scripts; checked-in diagrams remain.
+- Verification: `pnpm remove -D @playwright/test eslint eslint-config-next prettier vitest` completed and removed 324 packages. `pnpm install --offline --force` completed with 238 packages; Playwright is absent from `node_modules` (Next declares it only as an optional peer). `pnpm check:boundaries` passed for 58 source files; `pnpm typecheck` passed; `pnpm build` completed and listed all app/API routes. `git diff --check` passed. No automated test suites were run. The removed submission audit was attempted and failed because its expected `docs/architecture/mininet.acme` file is absent; the existing architecture diagram is `mininet.uml`.
+- Remaining / limitations: the ACME-source filename/content discrepancy and parser validation are outside this cleanup. The report PDF is an unchanged historical snapshot dated 2026-11-29; its README explains that its test tooling/results predate this cleanup.
+- Next concrete action: none for the current request; reconcile the architecture source discrepancy separately if needed.

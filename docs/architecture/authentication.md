@@ -64,25 +64,11 @@ Chromium cookie acceptance; no production-cookie downgrade is built into tests.
 Deployments outside a trustworthy local origin require HTTPS. APP_ORIGIN must
 match the actual origin, including a different port in another worktree.
 
-## Verification
+## Verification status
 
-`pnpm test` covers fake-port domain rules, facade/HTTP delegation, strict input,
-cookie flags, expiry/revocation, sanitized errors, and the import policy.
-`tests/integration/auth.test.ts` verifies real Argon2id hashes, normalized uniqueness,
-hashed session persistence, fresh-client validation, expiry, and revocation in an
-isolated PostgreSQL database.
-
-After `pnpm exec playwright install chromium`, run `pnpm test:auth` or its
-equivalent `pnpm test:e2e`. The runner owns a unique disposable Compose database,
-applies migrations, seeds twice, runs database tests, builds the production app,
-checks HTTP security and an actual app-process restart with the same cookie, then
-runs `tests/e2e/auth.spec.ts`. That journey registers, logs in, reloads the protected
-page, checks real Secure/HTTP-only cookies and mobile overflow, and logs out.
-Separate browser regressions verify no-JS POST/readiness and maximum-length
-unbroken identity rendering without mobile overflow.
-Database restart/persistence and verified isolated cleanup follow. Developer data
-is never reset. Build/typegen and this pipeline must run sequentially because they
-share `.next`. Screenshots are ignored artifacts, not architectural evidence alone.
+Automated unit, integration, and browser suites were removed on 2026-12-06 at the
+user's request. The checks described in earlier progress records were run before
+removal and are historical; this prototype does not ship a test harness.
 
 Stages 6-9 implement Docker startup, friendship, posts/feed and private messaging;
 profile editing remains unimplemented. This small course prototype has no distributed login rate
