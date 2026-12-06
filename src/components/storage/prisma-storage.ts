@@ -324,6 +324,67 @@ export class PrismaStorage implements StoragePort {
           return { conversation, message };
         });
       }),
+    listForParticipant: (userId, page) =>
+      guarded(async () => {
+        const me = uuid(userId);
+        const scope = scopeHash("inbox", [me]);
+        const cursor = decodeCursor(page, scope);
+        const mine = {
+          OR: [{ participantLowId: me }, { participantHighId: me }],
+        } satisfies Prisma.ConversationWhereInput;
+        if (
+          cursor &&
+          !(await this.client.conversation.findFirst({
+            where: { ...mine, id: cursor.id },
+            select: { id: true },
+          }))
+        )
+          throw new DomainError("VALIDATION_ERROR");
+        const rows = await this.client.conversation.findMany({
+          where: cursor
+            ? {
+                AND: [
+                  mine,
+                  {
+                    OR: [
+                      { updatedAt: { lt: cursor.createdAt } },
+                      { updatedAt: cursor.createdAt, id: { lt: cursor.id } },
+                    ],
+                  },
+                ],
+              }
+            : mine,
+          orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+          take: page.limit + 1,
+          include: {
+            participantLow: { select: publicUserSelect },
+            participantHigh: { select: publicUserSelect },
+            messages: {
+              orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+              take: 1,
+            },
+          },
+        });
+        const items = rows.slice(0, page.limit);
+        const last = items[items.length - 1];
+        return {
+          items: items.map(
+            ({ participantLow, participantHigh, messages, ...conversation }) => ({
+              conversation,
+              otherParticipant:
+                conversation.participantLowId === me
+                  ? participantHigh
+                  : participantLow,
+              lastMessage: messages[0] ?? null,
+            }),
+          ),
+          // The keyset field for the inbox is updatedAt (latest activity).
+          nextCursor:
+            rows.length > page.limit
+              ? encodeCursor({ id: last.id, createdAt: last.updatedAt }, scope)
+              : null,
+        };
+      }),
   };
 
   readonly messages: StoragePort["messages"] = {

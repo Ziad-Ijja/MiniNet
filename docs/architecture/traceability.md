@@ -9,8 +9,8 @@ the delivered prototype by the team's explicit decision.
 |---|---|---|
 | Registration, login, logout | WebClient -> ApplicationAPI -> UserManager -> Storage | `app/api/auth/*/route.ts`, `src/components/application-api/authentication-api.ts`, `src/components/user-manager/user-manager.ts`, `src/components/storage/prisma-storage.ts` |
 | Publish a short text, image, or link | WebClient -> ApplicationAPI -> PostManager -> Storage | `app/api/posts/route.ts`, `src/components/application-api/post-api.ts`, `src/components/post-manager/post-manager.ts`, `src/components/storage/prisma-storage.ts` |
-| View friends' posts | PostManager -> FriendManager (`FriendLookup`) -> Storage | `app/api/feed/route.ts`, `src/components/post-manager/post-manager.ts`, `src/components/friend-manager/friend-manager.ts` |
-| Exchange private messages | WebClient -> ApplicationAPI -> MessageService -> Storage | `app/api/messages/route.ts`, `app/api/conversations/`, `src/components/message-service/message-service.ts`, `src/components/storage/prisma-storage.ts` |
+| View friends' posts (feed also includes own posts) | PostManager -> FriendManager (`FriendLookup`) -> Storage | `app/api/feed/route.ts`, `src/components/post-manager/post-manager.ts`, `src/components/friend-manager/friend-manager.ts`, `src/ui/components/feed-panel.tsx` |
+| Exchange private messages | WebClient -> ApplicationAPI -> MessageService -> Storage | `app/api/messages/route.ts`, `app/api/conversations/`, `src/components/message-service/message-service.ts` (incl. `listConversations`), `src/components/storage/prisma-storage.ts` (`conversations.listForParticipant`), `src/ui/components/messages-panel.tsx` |
 | Add and remove friends | WebClient -> ApplicationAPI -> FriendManager -> Storage | `app/api/friends/route.ts`, `src/components/application-api/friend-api.ts`, `src/components/friend-manager/friend-manager.ts`, `src/components/storage/prisma-storage.ts` |
 
 Every feature enters through ApplicationAPI. Business components use Storage

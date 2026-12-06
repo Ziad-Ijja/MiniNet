@@ -1,145 +1,198 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { DomainError } from "@/architecture/errors/domain-error";
+import { readSessionContext } from "@/components/application-api/auth-http";
+import { getAuthenticationRuntime } from "@/infrastructure/composition/auth-runtime";
+import { Brand } from "@/ui/components/app-shell";
+import { Avatar } from "@/ui/components/avatar";
+import {
+  LinkIcon,
+  LockIcon,
+  MessageIcon,
+  SparklesIcon,
+  UsersIcon,
+} from "@/ui/components/icons";
+import { ui } from "@/ui/styles";
+import { ThemeToggle } from "@/ui/components/theme-toggle";
 
-const features = [
+export const dynamic = "force-dynamic";
+
+// Static, fictional preview content. It is decorative only: guests never receive
+// real users' posts (feeds are friends-only and require a validated session).
+const samples = [
   {
-    title: "Share a moment",
-    description: "A few words, a photo, or something worth passing on.",
+    name: "Léa Martin",
+    username: "lea_m",
+    time: "2h",
+    text: "First sunny Sunday in weeks. Picnic by the river, who’s in?",
+    kind: "photo" as const,
   },
   {
-    title: "Keep your circle close",
-    description: "Catch up on what your friends have been sharing.",
+    name: "Yanis Benali",
+    username: "yanis",
+    time: "4h",
+    text: "Finally finished the group project. Celebrating tonight!",
+    kind: "text" as const,
   },
   {
-    title: "Make it a conversation",
-    description: "Send a private message and pick up where you left off.",
+    name: "Chloé Durand",
+    username: "chloe.d",
+    time: "6h",
+    text: "This article on small, friend-only networks is a great read.",
+    kind: "link" as const,
+  },
+  {
+    name: "Hugo Petit",
+    username: "hugo_p",
+    time: "1d",
+    text: "Board games at mine on Friday. Bring snacks.",
+    kind: "text" as const,
   },
 ];
 
-export default function Home() {
+const features = [
+  { Icon: SparklesIcon, title: "Share moments", text: "Text, photos and links." },
+  { Icon: UsersIcon, title: "Friends only", text: "A feed of people you chose." },
+  { Icon: MessageIcon, title: "Private chats", text: "Just the two of you." },
+];
+
+function SamplePost({ post }: { post: (typeof samples)[number] }) {
   return (
-    <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-6 sm:px-10">
-      <header className="flex items-center justify-between border-b border-line py-7">
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center gap-3 text-xl font-bold tracking-tight"
-          aria-label="MiniNet home"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 32 32"
-            className="size-8 fill-accent"
-          >
-            <circle cx="9" cy="9" r="6" />
-            <circle cx="23" cy="9" r="6" />
-            <circle cx="16" cy="23" r="6" />
+    <div className={`${ui.card} p-5`}>
+      <div className="flex items-center gap-3">
+        <Avatar displayName={post.name} username={post.username} />
+        <div>
+          <p className="leading-tight font-bold">{post.name}</p>
+          <p className="text-sm text-muted">
+            @{post.username} · {post.time}
+          </p>
+        </div>
+      </div>
+      <p className="mt-4 text-[15px] leading-relaxed">{post.text}</p>
+      {post.kind === "photo" && (
+        <div className="mt-4 h-48 overflow-hidden rounded-xl bg-sky-200 dark:bg-sky-900/50">
+          <svg viewBox="0 0 400 190" preserveAspectRatio="none" className="size-full">
+            <circle cx="320" cy="50" r="26" fill="#fde68a" />
+            <path d="M0 190 L110 80 L200 150 L280 95 L400 190 Z" fill="#4338ca" opacity="0.55" />
+            <path d="M0 190 L70 130 L160 190 Z" fill="#312e81" opacity="0.5" />
           </svg>
-          MiniNet
-        </Link>
-        <Link
-          href="/login"
-          className="inline-flex min-h-11 items-center text-sm font-medium text-muted underline-offset-4 hover:text-ink hover:underline"
-        >
-          Log in
-        </Link>
+        </div>
+      )}
+      {post.kind === "link" && (
+        <div className="mt-4 flex items-center gap-3 rounded-xl border border-line bg-canvas p-3">
+          <span className="inline-flex size-11 items-center justify-center rounded-lg bg-surface text-accent">
+            <LinkIcon />
+          </span>
+          <div>
+            <p className="font-semibold">example.com</p>
+            <p className="text-sm text-muted">Why smaller networks feel better</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default async function Home() {
+  // Signed-in users land on their home feed; guests see the locked preview.
+  let signedIn = false;
+  try {
+    await getAuthenticationRuntime().api.requireIdentity(
+      await readSessionContext(),
+    );
+    signedIn = true;
+  } catch (error) {
+    if (!(error instanceof DomainError && error.code === "AUTHENTICATION_ERROR"))
+      throw error;
+  }
+  if (signedIn) redirect("/account");
+
+  return (
+    <div className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
+      <header className="sticky top-0 z-40 border-b border-line bg-surface/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Brand />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+          </div>
+        </div>
       </header>
 
-      <main id="main-content" tabIndex={-1} className="flex-1">
-        <section
-          aria-labelledby="welcome-title"
-          className="grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-[1.15fr_1fr] lg:gap-16"
-        >
-          <div>
-            <h1
-              id="welcome-title"
-              className="max-w-xl text-5xl leading-[1.07] font-bold tracking-[-0.045em] sm:text-7xl"
-            >
-              Your people.
-              <br />A little closer.
-            </h1>
-            <p className="mt-7 max-w-md text-lg leading-relaxed text-muted">
-              A small space for everyday moments, familiar faces, and
-              conversations that matter.
-            </p>
-            <p className="mt-10 inline-flex items-center gap-2 text-sm font-medium text-accent">
-              <span
-                className="size-2 rounded-full bg-accent"
-                aria-hidden="true"
-              />
-              <Link href="/register" className="underline underline-offset-4">
-                Create your account
-              </Link>
-            </p>
-          </div>
-
-          <div
-            className="relative mx-auto aspect-square w-full max-w-sm"
-            aria-hidden="true"
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto grid w-full max-w-6xl flex-1 gap-10 px-4 py-8 sm:px-6 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:items-center lg:py-0"
+      >
+        <section aria-labelledby="welcome-title">
+          <h1
+            id="welcome-title"
+            className="text-4xl leading-[1.08] font-extrabold tracking-tight sm:text-5xl"
           >
-            <svg viewBox="0 0 400 400" className="absolute inset-0 size-full">
-              <circle
-                cx="200"
-                cy="200"
-                r="165"
-                fill="none"
-                stroke="#ecd9df"
-                strokeDasharray="4 8"
-              />
-              <path
-                d="M95 110 L295 160 L155 300 Z"
-                fill="none"
-                stroke="#d9a7b7"
-                strokeWidth="2"
-              />
-              <circle cx="95" cy="110" r="37" fill="#f5dce5" />
-              <circle cx="295" cy="160" r="37" fill="#dce6f5" />
-              <circle cx="155" cy="300" r="37" fill="#e4ead9" />
-              <circle cx="95" cy="102" r="10" fill="#a93659" />
-              <path d="M76 126 Q95 104 114 126" fill="#a93659" />
-              <circle cx="295" cy="152" r="10" fill="#486b9c" />
-              <path d="M276 176 Q295 154 314 176" fill="#486b9c" />
-              <circle cx="155" cy="292" r="10" fill="#657d43" />
-              <path d="M136 316 Q155 294 174 316" fill="#657d43" />
-            </svg>
-            <span className="absolute top-[7%] right-[3%] rounded-2xl rounded-bl-sm border border-line bg-white px-4 py-3 text-sm">
-              A quick hello.
-            </span>
-            <span className="absolute top-[50%] left-0 rounded-2xl rounded-tr-sm border border-line bg-white px-4 py-3 text-sm">
-              A shared moment.
-            </span>
-            <span className="absolute right-0 bottom-[12%] rounded-2xl rounded-bl-sm border border-line bg-white px-4 py-3 text-sm">
-              A good conversation.
-            </span>
-          </div>
-        </section>
-
-        <section
-          id="about"
-          aria-labelledby="about-title"
-          className="border-t border-line py-10 sm:py-12"
-        >
-          <h2 id="about-title" className="text-2xl font-bold tracking-tight">
-            A simpler way to stay in touch.
-          </h2>
-          <ul className="mt-8 grid gap-8 sm:grid-cols-3">
-            {features.map((feature) => (
-              <li key={feature.title}>
-                <h3 className="font-semibold">{feature.title}</h3>
-                <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted">
-                  {feature.description}
-                </p>
+            Your people.
+            <br />
+            <span className="text-accent">A little closer.</span>
+          </h1>
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">
+            Share everyday moments, follow what your friends are up to and keep
+            the conversation going, all in one quiet place.
+          </p>
+          <ul className="mt-8 grid max-w-md gap-3 sm:grid-cols-3 lg:grid-cols-1">
+            {features.map(({ Icon, title, text }) => (
+              <li key={title} className="flex items-center gap-3">
+                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                  <Icon className="size-[18px]" />
+                </span>
+                <span className="text-sm">
+                  <span className="block font-semibold">{title}</span>
+                  <span className="text-muted">{text}</span>
+                </span>
               </li>
             ))}
           </ul>
-          <p className="mt-10 max-w-2xl text-sm leading-relaxed text-muted">
-            Accounts, friendships and sharing are ready. Catch up in your
-            friends’ feed and exchange private messages.
-          </p>
+        </section>
+
+        <section aria-labelledby="preview-title" className="relative lg:h-full lg:overflow-hidden lg:py-8">
+          <h2 id="preview-title" className="sr-only">
+            Feed preview
+          </h2>
+          {/* Decorative, blurred sample posts. Hidden from assistive technology. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none space-y-4 blur-[5px] select-none"
+          >
+            {samples.map((post) => (
+              <SamplePost key={post.username} post={post} />
+            ))}
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-canvas/20 to-canvas" />
+
+          <div className="absolute inset-x-0 top-0 bottom-0 px-1 sm:px-6 lg:flex lg:items-center lg:justify-center">
+            <div
+              className={`${ui.card} sticky top-24 mx-auto mt-24 max-w-sm p-7 text-center shadow-[var(--shadow-lift)] lg:top-auto lg:mt-0`}
+            >
+              <span className="mx-auto inline-flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+                <LockIcon className="size-7" />
+              </span>
+              <h2 className="mt-4 text-xl font-extrabold tracking-tight">
+                Your feed is locked
+              </h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                Posts are shared with friends only. Log in or create an account
+                to see what your people are sharing.
+              </p>
+              <div className="mt-6 grid gap-2.5">
+                <Link href="/login" className={`${ui.primary} w-full`}>
+                  Log in
+                </Link>
+                <Link href="/register" className={`${ui.secondary} w-full`}>
+                  Create an account
+                </Link>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
 
-      <footer className="border-t border-line py-6 text-sm text-muted">
-        MiniNet. A small network, built around people.
-      </footer>
     </div>
   );
 }

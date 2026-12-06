@@ -1,15 +1,14 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DomainError } from "@/architecture/errors/domain-error";
 import { readSessionContext } from "@/components/application-api/auth-http";
 import { getAuthenticationRuntime } from "@/infrastructure/composition/auth-runtime";
-import { AuthShell } from "@/ui/components/auth-shell";
+import { AppShell, PageHeader } from "@/ui/components/app-shell";
 import { FriendsPanel } from "@/ui/components/friends-panel";
 
 export const dynamic = "force-dynamic";
-export default async function FriendsPage() {
+async function requireActor() {
   try {
-    await getAuthenticationRuntime().api.requireIdentity(
+    return await getAuthenticationRuntime().api.requireIdentity(
       await readSessionContext(),
     );
   } catch (error) {
@@ -17,20 +16,20 @@ export default async function FriendsPage() {
       redirect("/login");
     throw error;
   }
+}
+
+export default async function FriendsPage() {
+  const { user } = await requireActor();
   return (
-    <AuthShell wide>
-      <Link href="/account" className="font-semibold text-accent">
-        Back to your account
-      </Link>
-      <Link href="/feed" className="ml-5 font-semibold text-accent">
-        Your feed
-      </Link>
-      <h1 className="mt-5 text-4xl font-bold tracking-tight">Your people.</h1>
-      <p className="mt-4 max-w-xl leading-relaxed text-muted">
-        Find familiar faces and make a connection. Friendships are mutual:
-        adding or removing someone updates both accounts.
-      </p>
+    <AppShell
+      user={{ displayName: user.displayName, username: user.username }}
+      active="friends"
+    >
+      <PageHeader
+        title="Friends"
+        description="Find people and grow your circle. Friendships are mutual: adding or removing someone updates both accounts."
+      />
       <FriendsPanel />
-    </AuthShell>
+    </AppShell>
   );
 }

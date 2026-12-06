@@ -2,6 +2,7 @@ import type {
   AuthenticatedActor,
   Conversation,
   ConversationId,
+  ConversationSummary,
   Message,
   Page,
   PageQuery,
@@ -78,6 +79,11 @@ export interface MessageServices {
     conversationId: ConversationId,
     page: PageQuery,
   ): Promise<Page<Message>>;
+  // The actor's own conversations only; there is no user-ID parameter.
+  listConversations(
+    actor: AuthenticatedActor,
+    page: PageQuery,
+  ): Promise<Page<ConversationSummary>>;
 }
 
 export interface UserManagerDependencies {

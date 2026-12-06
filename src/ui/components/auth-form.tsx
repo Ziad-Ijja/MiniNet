@@ -6,6 +6,8 @@ import type {
   LoginRequestDto,
   RegisterRequestDto,
 } from "@/components/application-api/dto";
+import { AlertIcon, EyeIcon, EyeOffIcon } from "./icons";
+import { ui } from "../styles";
 
 const subscribe = () => () => {};
 const readySnapshot = () => true;
@@ -14,6 +16,7 @@ const serverSnapshot = () => false;
 export function AuthForm({ mode }: { mode: "register" | "login" }) {
   const ready = useSyncExternalStore(subscribe, readySnapshot, serverSnapshot);
   const [pending, setPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const errorRef = useRef<HTMLParagraphElement>(null);
   function fail(message: string) {
@@ -68,15 +71,14 @@ export function AuthForm({ mode }: { mode: "register" | "login" }) {
     }
   }
 
-  const inputClass =
-    "mt-2 block w-full rounded-lg border border-line bg-white px-4 py-3 text-base text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/20";
+  const inputClass = `${ui.field} mt-1.5`;
   return (
     <form
       method="post"
       action={`/api/auth/${mode}`}
       onSubmit={submit}
       aria-busy={pending}
-      className="mt-8 space-y-5"
+      className="space-y-4"
     >
       {error && (
         <p
@@ -84,14 +86,15 @@ export function AuthForm({ mode }: { mode: "register" | "login" }) {
           id="auth-form-error"
           role="alert"
           tabIndex={-1}
-          className="rounded-lg border border-accent/30 bg-white p-4 text-sm text-accent"
+          className={ui.alert}
         >
+          <AlertIcon className="mt-0.5 size-4" />
           {error}
         </p>
       )}
       {mode === "register" && (
         <>
-          <label className="block text-sm font-semibold">
+          <label className={ui.label}>
             Display name
             <input
               className={inputClass}
@@ -101,7 +104,7 @@ export function AuthForm({ mode }: { mode: "register" | "login" }) {
               maxLength={80}
             />
           </label>
-          <label className="block text-sm font-semibold">
+          <label className={ui.label}>
             Username
             <input
               className={inputClass}
@@ -115,14 +118,14 @@ export function AuthForm({ mode }: { mode: "register" | "login" }) {
             />
             <span
               id="username-help"
-              className="mt-2 block text-xs font-normal text-muted"
+              className={ui.help}
             >
               3–40 letters, numbers, or underscores.
             </span>
           </label>
         </>
       )}
-      <label className="block text-sm font-semibold">
+      <label className={ui.label}>
         Email
         <input
           className={inputClass}
@@ -133,28 +136,39 @@ export function AuthForm({ mode }: { mode: "register" | "login" }) {
           maxLength={254}
         />
       </label>
-      <label className="block text-sm font-semibold">
+      <label className={ui.label}>
         Password
+        <span className="relative mt-1.5 block">
         <input
-          className={inputClass}
+          className={`${ui.field} pr-12`}
           name="password"
-          type="password"
+          type={showPassword ? "text" : "password"}
           autoComplete={mode === "login" ? "current-password" : "new-password"}
           required
           minLength={12}
           maxLength={128}
           aria-describedby="password-help"
         />
+          <button
+            type="button"
+            onClick={() => setShowPassword((value) => !value)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            className="absolute top-1/2 right-1 inline-flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-subtle transition-colors duration-200 hover:bg-accent-soft hover:text-accent"
+          >
+            {showPassword ? <EyeOffIcon className="size-[18px]" /> : <EyeIcon className="size-[18px]" />}
+          </button>
+        </span>
         <span
           id="password-help"
-          className="mt-2 block text-xs font-normal text-muted"
+          className={ui.help}
         >
           12–128 characters. Password managers and paste are welcome.
         </span>
       </label>
       <button
         disabled={!ready || pending}
-        className="min-h-12 w-full cursor-pointer rounded-lg bg-accent px-5 py-3 font-semibold text-white hover:bg-accent/90 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-60"
+        className={`${ui.primary} min-h-12 w-full text-base`}
         type="submit"
       >
         {pending

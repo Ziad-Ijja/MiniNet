@@ -1,16 +1,18 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { DomainError } from "@/architecture/errors/domain-error";
 import { readSessionContext } from "@/components/application-api/auth-http";
 import { getAuthenticationRuntime } from "@/infrastructure/composition/auth-runtime";
-import { AuthShell } from "@/ui/components/auth-shell";
-import { LogoutButton } from "@/ui/components/logout-button";
+import { AppShell, PageHeader } from "@/ui/components/app-shell";
+import Link from "next/link";
+import { Avatar } from "@/ui/components/avatar";
+import { FeedPanel } from "@/ui/components/feed-panel";
+import { CalendarIcon, MessageIcon, UsersIcon } from "@/ui/components/icons";
+import { ui } from "@/ui/styles";
 
 export const dynamic = "force-dynamic";
-export default async function AccountPage() {
-  let actor;
+async function requireActor() {
   try {
-    actor = await getAuthenticationRuntime().api.requireIdentity(
+    return await getAuthenticationRuntime().api.requireIdentity(
       await readSessionContext(),
     );
   } catch (error) {
@@ -18,42 +20,56 @@ export default async function AccountPage() {
       redirect("/login");
     throw error;
   }
+}
+
+export default async function AccountPage() {
+  const { user } = await requireActor();
+  const viewer = { displayName: user.displayName, username: user.username };
+  const joined = user.createdAt.toLocaleDateString("en", {
+    month: "long",
+    year: "numeric",
+  });
   return (
-    <AuthShell>
-      <p className="text-sm font-semibold text-accent">Your account</p>
-      <h1 className="mt-3 text-4xl font-bold tracking-tight [overflow-wrap:anywhere]">
-        Hello, {actor.user.displayName}.
-      </h1>
-      <p className="mt-4 text-muted">
-        You are logged in as{" "}
-        <span className="font-semibold text-ink [overflow-wrap:anywhere]">
-          @{actor.user.username}
-        </span>
-        .
-      </p>
-      <p className="mt-6 mb-8 leading-relaxed text-muted">
-        Your MiniNet account is ready. Share updates, catch up with friends and
-        manage your connections and exchange private messages.
-      </p>
-      <Link
-        href="/friends"
-        className="mb-6 inline-flex min-h-11 items-center rounded-lg bg-accent px-5 py-2 font-semibold text-white"
+    <AppShell user={viewer} active="feed">
+      <h1 className="sr-only">Home</h1>
+      <section
+        aria-label="Your profile"
+        className={`${ui.card} mb-6 overflow-hidden`}
       >
-        Manage friends
-      </Link>
-      <Link
-        href="/feed"
-        className="mb-6 ml-4 inline-flex min-h-11 items-center font-semibold text-accent"
-      >
-        Open your feed
-      </Link>
-      <Link
-        href="/messages"
-        className="mb-6 ml-4 inline-flex min-h-11 items-center font-semibold text-accent"
-      >
-        Messages
-      </Link>
-      <LogoutButton />
-    </AuthShell>
+        <div aria-hidden="true" className="h-24 border-b border-line bg-accent-soft sm:h-28" />
+        <div className="px-5 pb-5 sm:px-6">
+          <div className="flex items-start justify-between gap-4">
+            {/* Opaque backing: dark-mode avatar tints are translucent and
+                would otherwise show the banner's border through them. */}
+            <span className="relative -mt-12 rounded-full bg-surface ring-4 ring-surface">
+              <Avatar
+                displayName={user.displayName}
+                username={user.username}
+                size="xl"
+              />
+            </span>
+            <div className="flex flex-wrap justify-end gap-2 pt-4">
+              <Link href="/friends" className={ui.secondary}>
+                <UsersIcon className="size-4" />
+                Friends
+              </Link>
+              <Link href="/messages" className={ui.secondary}>
+                <MessageIcon className="size-4" />
+                Messages
+              </Link>
+            </div>
+          </div>
+          <p className="mt-3 text-xl font-extrabold tracking-tight [overflow-wrap:anywhere] sm:text-2xl">
+            {user.displayName}
+          </p>
+          <p className="text-muted">@{user.username}</p>
+          <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
+            <CalendarIcon className="size-4" />
+            Joined {joined}
+          </p>
+        </div>
+      </section>
+      <FeedPanel viewer={viewer} />
+    </AppShell>
   );
 }

@@ -5,18 +5,20 @@ import { AuthShell } from "@/ui/components/auth-shell";
 export default function RegisterPage() {
   return (
     <AuthShell>
-      <h1 className="text-4xl font-bold tracking-tight">
-        A place for your people.
+      <h1 className="text-3xl font-extrabold tracking-tight">
+        Create your account
       </h1>
-      <p className="mt-4 leading-relaxed text-muted">
-        Create your MiniNet account.
+      <p className="mt-2 text-muted">
+        Join MiniNet and stay close to the people who matter.
       </p>
-      <AuthForm mode="register" />
-      <p className="mt-7 text-sm text-muted">
+      <div className="mt-8">
+        <AuthForm mode="register" />
+      </div>
+      <p className="mt-8 text-center text-sm text-muted">
         Already have an account?{" "}
         <Link
           href="/login"
-          className="font-semibold text-accent underline underline-offset-4"
+          className="font-semibold text-accent underline-offset-4 hover:underline"
         >
           Log in
         </Link>

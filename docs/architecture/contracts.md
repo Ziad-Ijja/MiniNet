@@ -57,7 +57,10 @@ type exports. Stored account/session and issuance contracts remain server-only.
 Server-rendered protected-page checks enter through `requireIdentity(context)`
 on this facade contract. They do not call UserManager, Storage, or Prisma directly.
 Stage 5 implements this entry for the dynamic `/account` page; Stage 7 reuses it
-for `/friends`; Stage 8 does the same for `/feed`. Feature reads/mutations use
+for `/friends`; Stage 8 does the same for `/feed`. The public home page `/`
+(`app/page.tsx`) calls the same entry optionally: signed-in users are redirected
+to their home feed `/account`, and guests see a locked preview (static sample
+posts, blurred, plus links to `/login` and `/register`). No feed data is loaded for guests. Feature reads/mutations use
 HTTP. It resolves identity
 on every server request and redirects unauthenticated visitors before rendering.
 

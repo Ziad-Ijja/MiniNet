@@ -1,5 +1,6 @@
 import type {
   Conversation,
+  ConversationSummary,
   Message,
   Page,
   Post,
@@ -49,6 +50,13 @@ export interface ConversationDto {
   readonly updatedAt: string;
 }
 
+export interface ConversationSummaryDto {
+  readonly id: string;
+  readonly updatedAt: string;
+  readonly otherParticipant: PublicUserDto;
+  readonly lastMessage: MessageDto | null;
+}
+
 export interface PageDto<T> {
   readonly items: readonly T[];
   readonly nextCursor: string | null;
@@ -92,6 +100,17 @@ export function toConversationDto(conversation: Conversation): ConversationDto {
     participantHighId: conversation.participantHighId,
     createdAt: conversation.createdAt.toISOString(),
     updatedAt: conversation.updatedAt.toISOString(),
+  };
+}
+
+export function toConversationSummaryDto(
+  summary: ConversationSummary,
+): ConversationSummaryDto {
+  return {
+    id: summary.conversation.id,
+    updatedAt: summary.conversation.updatedAt.toISOString(),
+    otherParticipant: toPublicUserDto(summary.otherParticipant),
+    lastMessage: summary.lastMessage ? toMessageDto(summary.lastMessage) : null,
   };
 }
 

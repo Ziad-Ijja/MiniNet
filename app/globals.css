@@ -2,35 +2,95 @@
 @source "./";
 @source "../src/ui";
 
+/* Dark mode is class-based: `<html class="dark">`, set before paint by the
+   script in app/layout.tsx and toggled by ThemeToggle. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* "Twilight" palette: solid indigo primary, cool neutrals.
+   Text pairs meet WCAG AA: ink 17:1, muted 6:1, accent 6.3:1 on white. */
 @theme {
-  --color-ink: #20283e;
-  --color-muted: #596175;
-  --color-accent: #be123c;
-  --color-line: #ecdde2;
-  --font-sans: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  --color-canvas: #f4f5fa;
+  --color-surface: #ffffff;
+  --color-ink: #0f172a;
+  --color-muted: #586174;
+  --color-subtle: #8a92a6;
+  --color-line: #e3e6ef;
+  --color-accent: #4f46e5;
+  --color-accent-strong: #4338ca;
+  --color-accent-soft: #eef0ff;
+  --color-on-accent: #ffffff;
+  --color-selection: #dcdcff;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fef2f2;
+  --color-success: #047857;
+  --color-success-soft: #ecfdf5;
+  --font-sans:
+    "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system,
+    "Helvetica Neue", Arial, sans-serif;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
+  --shadow-lift: 0 10px 30px -12px rgb(79 70 229 / 0.25);
+}
+
+/* Dark tokens: lighter, desaturated accent with dark text on it (AA). */
+.dark {
+  color-scheme: dark;
+  --color-canvas: #0b0f19;
+  --color-surface: #141a29;
+  --color-ink: #e7eaf3;
+  --color-muted: #a4acbf;
+  --color-subtle: #78819a;
+  --color-line: #252d40;
+  --color-accent: #8b93f8;
+  --color-accent-strong: #a8aefb;
+  --color-accent-soft: #1f2446;
+  --color-on-accent: #0b0f19;
+  --color-selection: #343c74;
+  --color-danger: #f87171;
+  --color-danger-soft: #2b1518;
+  --color-success: #34d399;
+  --color-success-soft: #0f2a21;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px rgb(0 0 0 / 0.25);
+  --shadow-lift: 0 10px 30px -12px rgb(0 0 0 / 0.6);
 }
 
 @layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    /* Always reserve the scrollbar's space so centered layouts don't shift
+       between long (scrolling) and short (non-scrolling) pages. */
+    scrollbar-gutter: stable;
+  }
+
   body {
     margin: 0;
-    background: #fff9fb;
+    background: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
-  a:focus-visible {
+  a:focus-visible,
+  button:focus-visible {
     outline: 3px solid var(--color-accent);
-    outline-offset: 5px;
-    border-radius: 3px;
+    outline-offset: 3px;
+    border-radius: 10px;
   }
 
-  main:focus {
+  main:focus,
+  h1:focus,
+  h2:focus {
     outline: none;
   }
 
   ::selection {
-    background: #f8d4df;
+    background: var(--color-selection);
     color: var(--color-ink);
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
   }
 }
 
@@ -39,14 +99,25 @@
     position: fixed;
     top: 1rem;
     left: 1rem;
-    z-index: 10;
+    z-index: 100;
     transform: translateY(-200%);
+    border-radius: 0.75rem;
     padding: 0.75rem 1rem;
-    background: white;
+    background: var(--color-surface);
     color: var(--color-ink);
+    box-shadow: var(--shadow-lift);
   }
 
   .skip-link:focus {
     transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

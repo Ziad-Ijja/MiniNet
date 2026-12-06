@@ -2,6 +2,7 @@ import type { AuthenticatedActor } from "@/architecture/contracts/domain";
 import type { SessionGrant } from "@/architecture/contracts/internal";
 import type {
   ConversationDto,
+  ConversationSummaryDto,
   MessageDto,
   PageDto,
   PostDto,
@@ -61,4 +62,8 @@ export interface HttpRequests extends PostRequests {
     conversationId: string,
     page: PageRequest,
   ): Promise<PageDto<MessageDto>>;
+  listConversations(
+    context: RequestContext,
+    page: PageRequest,
+  ): Promise<PageDto<ConversationSummaryDto>>;
 }

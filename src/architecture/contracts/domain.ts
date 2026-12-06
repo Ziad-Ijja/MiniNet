@@ -54,6 +54,13 @@ export interface Message {
   readonly createdAt: Date;
 }
 
+// One entry of a participant's conversation list, seen from that participant.
+export interface ConversationSummary {
+  readonly conversation: Conversation;
+  readonly otherParticipant: PublicUser;
+  readonly lastMessage: Message | null;
+}
+
 // Opaque to callers. The persistence implementation must validate it and use
 // stable (createdAt, id) ordering, never offsets or arbitrary ORM query objects.
 export interface PageQuery {

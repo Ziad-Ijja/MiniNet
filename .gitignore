@@ -25,3 +25,8 @@ Thumbs.db
 !/AGENTS.md
 !/docs/IMPLEMENTATION_PLAN.md
 !/docs/PROGRESS.md
+
+# Local browser-automation artifacts (screenshots, snapshots, console logs).
+.playwright-cli/
+.playwright-mcp/
+test-results/

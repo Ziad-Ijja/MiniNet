@@ -78,4 +78,11 @@ export class MessageService implements MessageServices {
       throw new DomainError("AUTHORIZATION_ERROR");
     return this.storage.messages.listByConversation(conversation.id, page);
   }
+
+  async listConversations(actor: AuthenticatedActor, page: PageQuery) {
+    if (!pageInput.safeParse(page).success)
+      throw new DomainError("VALIDATION_ERROR");
+    // Scope is always the validated actor: a caller cannot list another user's inbox.
+    return this.storage.conversations.listForParticipant(actor.user.id, page);
+  }
 }

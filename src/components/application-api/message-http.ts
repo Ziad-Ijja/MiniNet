@@ -9,7 +9,7 @@ const sendBody = z
   .object({ recipientId: z.string(), content: z.string() })
   .strict();
 export async function handleMessageRoute(
-  operation: "send" | "resolve" | "history",
+  operation: "send" | "resolve" | "history" | "list",
   request: NextRequest,
   runtimeProvider: () => { api: HttpRequests; origin: string },
   conversationId?: string,
@@ -49,10 +49,14 @@ export async function handleMessageRoute(
         (params.has("limit") && !/^[1-9][0-9]?$/.test(params.get("limit")!))
       )
         throw new DomainError("VALIDATION_ERROR");
-      data = await runtime.api.getMessages(context, conversationId!, {
+      const page = {
         ...(params.has("limit") ? { limit: Number(params.get("limit")) } : {}),
         ...(params.has("cursor") ? { cursor: params.get("cursor")! } : {}),
-      });
+      };
+      data =
+        operation === "list"
+          ? await runtime.api.listConversations(context, page)
+          : await runtime.api.getMessages(context, conversationId!, page);
     }
     return NextResponse.json(
       { data, error: null },

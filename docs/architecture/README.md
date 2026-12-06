@@ -42,7 +42,8 @@ and behavioral assumptions below are team choices rather than assignment mandate
 
 - Registration and login are public. Social operations require a valid session.
 - Friendships are mutual and created immediately, with no request/acceptance flow.
-- The feed contains friends' posts; a global feed is outside the baseline.
+- The feed contains friends' posts and the user's own posts; unrelated users'
+  posts are excluded and a global feed is outside the baseline.
 - Image publications store a URL/reference; uploading and storing files is excluded.
 - Conversations have exactly two distinct participants. Only participants can
   access their messages; messages do not require real-time delivery.
@@ -112,7 +113,7 @@ optional supporting capabilities.
 | PostServices | createPost, getFeed |
 | FriendServices | addFriend, removeFriend, getFriends |
 | FriendLookup | getFriendIds |
-| MessageServices | sendMessage, getConversation, getMessages |
+| MessageServices | sendMessage, getConversation, getMessages, listConversations |
 
 `logout` revokes the session through UserManager and clears its cookie at the HTTP
 boundary. `searchUsers` returns limited public summaries for finding friends or
@@ -315,8 +316,8 @@ placed under `src/infrastructure/database/`. Import checks must enforce these ru
 |---|---|---|---|
 | EF-01 | UserManager, Storage | register, authenticate, validateSession, logout | Account/session unit tests; persistence integration; browser login/logout |
 | EF-02 | UserManager, PostManager, Storage | validateSession, createPost | Post-kind validation; persisted text/image/link posts through UI |
-| EF-03 | UserManager, PostManager, FriendManager, Storage | validateSession, getFeed, getFriendIds | Friend-only query; stable ordering; unrelated user's posts excluded |
-| EF-04 | UserManager, MessageService, Storage | validateSession, sendMessage, getConversation, getMessages | Exchange between two accounts; denial to a third user |
+| EF-03 | UserManager, PostManager, FriendManager, Storage | validateSession, getFeed, getFriendIds | Friends' and own posts; stable ordering; unrelated user's posts excluded |
+| EF-04 | UserManager, MessageService, Storage | validateSession, sendMessage, getConversation, getMessages, listConversations | Exchange between two accounts; denial to a third user; each user lists only their own conversations |
 | EF-05 | UserManager, FriendManager, Storage | validateSession, searchUsers, addFriend, removeFriend, getFriends | Mutuality; duplicate/self-add handling; removal on both sides |
 
 Matching folder names alone does not demonstrate conformance. The dedicated

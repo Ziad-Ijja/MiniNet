@@ -2,7 +2,12 @@ import { z } from "zod";
 import type { ApplicationDependencies } from "@/architecture/ports/component-ports";
 import { DomainError } from "@/architecture/errors/domain-error";
 import { createPostApi } from "./post-api";
-import { toConversationDto, toMessageDto, toPageDto } from "./dto";
+import {
+  toConversationDto,
+  toConversationSummaryDto,
+  toMessageDto,
+  toPageDto,
+} from "./dto";
 import { normalizePageRequest } from "./pagination";
 import type { HttpRequests } from "./ports";
 
@@ -41,6 +46,13 @@ export function createApplicationApi(
           normalizePageRequest(page),
         ),
         toMessageDto,
+      );
+    },
+    async listConversations(context, page) {
+      const actor = await existing.requireIdentity(context);
+      return toPageDto(
+        await messages.listConversations(actor, normalizePageRequest(page)),
+        toConversationSummaryDto,
       );
     },
   };

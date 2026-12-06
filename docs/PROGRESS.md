@@ -910,3 +910,117 @@ Append an entry for each subsequent working session or meaningful handoff:
 - Verification: `pnpm remove -D @playwright/test eslint eslint-config-next prettier vitest` completed and removed 324 packages. `pnpm install --offline --force` completed with 238 packages; Playwright is absent from `node_modules` (Next declares it only as an optional peer). `pnpm check:boundaries` passed for 58 source files; `pnpm typecheck` passed; `pnpm build` completed and listed all app/API routes. `git diff --check` passed. No automated test suites were run. The removed submission audit was attempted and failed because its expected `docs/architecture/mininet.acme` file is absent; the existing architecture diagram is `mininet.uml`.
 - Remaining / limitations: the ACME-source filename/content discrepancy and parser validation are outside this cleanup. The report PDF is an unchanged historical snapshot dated 2026-11-29; its README explains that its test tooling/results predate this cleanup.
 - Next concrete action: none for the current request; reconcile the architecture source discrepancy separately if needed.
+
+### 2026-12-06 - Home page header reflects the session
+- Agent / branch / worktree: primary agent, `main`, primary checkout `D:\Codebase\MiniNet`, under the user's active main-checkout exception.
+- Stage and status: UI bug fix after Stages 1-10; no stage status changed.
+- Completed: `app/page.tsx` was fully static and always showed "Log in". The page is now dynamic. It resolves the optional session through `ApplicationAPI.requireIdentity(readSessionContext())`, the same entry used by `/account`; guests are not redirected. Signed-in users see `@username` linking to `/account`, plus `LogoutButton`, and the hero CTA changes to "Open your feed". Guests keep "Log in" and "Create your account". There is no new dependency or connector; `docs/architecture/contracts.md` and `docs/architecture/authentication.md` now record this optional use of the existing entry.
+- Verification: `pnpm typecheck` passed. `pnpm check:boundaries` passed for 58 source files. Manual Playwright check against `pnpm dev` with a freshly migrated and seeded dev database: guest `/` shows "Log in"; after logging in as `alice_demo`, `/` shows `@alice_demo` and "Log out", and the CTA is "Open your feed"; after logging out, `/` shows "Log in" again. `pnpm build` was not run because the dev server was left running for user testing.
+- Remaining / blockers: none for the request.
+- Next concrete action: none.
+
+### 2026-12-06 - Signed-in home shows the feed; shared app shell
+- Agent / branch / worktree: primary agent, `main`, primary checkout `D:\Codebase\MiniNet`, under the user's active main-checkout exception.
+- Stage and status: UI improvement after Stages 1-10; no stage status changed.
+- Completed: `/account` was a bare welcome page with links. It is now the signed-in home: a greeting plus `FeedPanel` (composer and friends' feed). A new `src/ui/components/app-shell.tsx` gives `/account`, `/feed`, `/friends` and `/messages` the same layout: a profile card, navigation with SVG icons and `aria-current`, and a logout button kept apart from the navigation. On mobile this collapses to a compact header with a three-item navigation grid. A new `src/ui/components/avatar.tsx` shows decorative initials. `FeedPanel` was restyled: post cards with avatars, link-preview cards, a segmented post-type radio group, a character counter, skeleton loading and an empty state with a call to action. Its data and HTTP logic did not change. Pages pass only `displayName` and `username` to client components. `docs/architecture/posts-feed.md` was updated. Architecture, ports and connectors did not change. The ui-ux-pro-max skill's search script is missing from its install, so its rules (accessibility, 44px targets, navigation consistency, empty and loading states, no emoji icons) were applied by hand.
+- Verification: `pnpm typecheck` passed. `pnpm check:boundaries` passed for 60 source files. Manual Playwright check on the dev server at 1440x900 and 390x844: Alice published text, link and image posts from `/account`; Bob's `/account` showed them as cards; `/messages` showed the shared navigation; logout from the sidebar worked; the browser console showed no errors. `pnpm build` was not run because the dev server is still running for user testing.
+- Remaining / blockers: none for the request. The demo database now contains three extra posts by Alice from this check.
+- Next concrete action: none.
+- Follow-up (same day): at the user's request, `/` now redirects signed-in users to `/account`, their home feed. The signed-in header variant added earlier to `app/page.tsx` was removed, and guests see the unchanged landing page. `docs/architecture/contracts.md` and `authentication.md` were updated to match.
+
+### 2026-12-06 - Messages inbox; own posts in feed
+- Agent / branch / worktree: primary agent, `main`, primary checkout `D:\Codebase\MiniNet`, under the user's active main-checkout exception.
+- Stage and status: feature refinement after Stages 1-10; no stage status changed.
+- Completed (inbox): a new operation, `MessageServices.listConversations(actor, page)`, runs through every layer:
+  - Domain `ConversationSummary` in `src/architecture/contracts/domain.ts`.
+  - Repository port `ConversationRepository.listForParticipant` in `storage.port.ts`, implemented in `prisma-storage.ts`: participant-scoped, `(updatedAt, id)` keyset ordering, scoped cursor, latest message included.
+  - Implementation in `message-service.ts`, which always uses the actor's own ID.
+  - ApplicationAPI: DTO, facade and HTTP `"list"` operation, served by `GET /api/conversations` without `recipientId`.
+  - `messages-panel.tsx` rewritten as an inbox (avatars, previews, Load more, skeleton/empty/error states) plus a conversation view (chat bubbles, Back, composer). Search moved under "New message".
+  - No new component or connector and no migration. UML and Mermaid diagrams unchanged. `docs/architecture/README.md`, `messages.md` and `traceability.md` updated.
+  - The planned two-pane desktop layout was replaced by one pane that switches between list and conversation, because the signed-in content column is `max-w-2xl`.
+- Completed (feed): `PostManager.getFeed` now uses friend IDs plus the actor's own ID. Interpretation change: the assignment PDF (page 1, function 3: "consulter les publications de leurs contacts") is still met. Friends' posts are shown and unrelated users stay excluded, so this is not a global feed. Excluding own posts was a team MVP choice recorded in `posts-feed.md`, which is now updated along with the README scope list and EF-03. `feed-panel.tsx` prepends a new post after publishing, and its heading is now "Your feed".
+- Verification:
+  - `pnpm typecheck` passed. `pnpm check:boundaries` passed for 60 source files.
+  - API checks with curl against the dev server: guest `GET /api/conversations` returned 401; `?userId=` and `?limit=500` returned 400; Alice listed Carol then Bob, newest first; Bob and Carol each saw only their own conversation with Alice; `limit=1` paging returned the second item and then no further cursor; reusing Alice's cursor with Bob's session returned 400.
+  - Feed checks: Alice's feed includes her own posts; Carol (no friends) sees only her own new post; Alice's feed excludes Carol.
+  - Playwright at 1440x900 and 390x844: the inbox renders; opening Bob, sending and going back moves Bob to the top; publishing on `/account` prepends the post; the console showed no errors.
+  - `pnpm build` was not run because the dev server is still running for the user.
+- Remaining / blockers: none. The demo database now has extra test messages and posts (Alice to Bob and Carol, and Carol's post).
+- Next concrete action: none.
+
+### 2026-12-06 - UI redesign ("Twilight" theme) and locked guest home
+- Agent / branch / worktree: primary agent, `main`, primary checkout `D:\Codebase\MiniNet`, under the user's active main-checkout exception.
+- Stage and status: presentation-only redesign; no stage status changed. No component, port, connector, API, repository or business-logic change.
+- Completed:
+  - **Theme and shared parts.** New palette in `app/globals.css`: indigo `#4f46e5` primary, a violet-to-pink brand gradient, cool neutrals, and AA-contrast semantic colour tokens. New `src/ui/styles.ts` (shared button, field, card and alert classes, plus relative-time helpers) and `src/ui/components/icons.tsx` (one outline icon family and the logo mark). `avatar.tsx` now uses gradient avatars. `logout-button.tsx` has full and icon variants.
+  - **App layout.** `app-shell.tsx` was rebuilt: a sticky top bar, a left navigation sidebar, a right tips column on wide screens, and a mobile bottom tab bar. It also provides `PageHeader`.
+  - **Panels.** `feed-panel.tsx` has a new composer (chips for post type, characters remaining, "Post"), post cards with a "You" badge and relative times, skeleton and empty states, and an "all caught up" end marker. `friends-panel.tsx` has a search icon, avatars, a friend grid and an inline confirm step before Remove. `messages-panel.tsx` was re-themed with gradient chat bubbles.
+  - **Auth.** `auth-shell.tsx` is a split layout with a brand panel. `auth-form.tsx` has a password show/hide toggle and new styles; its submit logic is unchanged. Login and register pages rewritten.
+  - **Pages.** `/account` has a profile header (cover, large avatar, join date, quick links). `/feed`, `/friends` and `/messages` use `PageHeader`.
+  - **Guest home.** `/` for guests shows the pitch next to a blurred feed preview, with a sticky login card on top (`AuthForm`). The preview uses static fictional sample posts only; showing real posts to guests would need a new public-feed operation (an architecture change) and would leak friends-only content. `authentication.md` and `contracts.md` updated.
+- Verification:
+  - `pnpm typecheck` passed. `pnpm check:boundaries` passed for 62 source files.
+  - The ui-ux-pro-max skill's search tooling is missing from its install (empty `data`/`scripts`), so its checklist was applied manually.
+  - Playwright screenshots at 1440x900 and 390x844 covered the guest home (desktop and mobile), logging in from the guest card, `/account`, `/friends` (including the remove confirm, then Cancel), `/messages` list and chat, and `/register`. No console errors.
+  - `pnpm build` was not run because the dev server is running for the user.
+- Remaining / limitations: not checked in dark mode, because the app has no dark theme.
+- Next concrete action: none.
+- Follow-up (same day, user feedback): the user found the gradients excessive.
+  - Gradients removed everywhere except the login/register brand panel, which the user asked to keep unchanged. The subtle fade over the guest preview also remains.
+  - Now solid: logo mark, avatars (soft tones), profile cover (`accent-soft`), own chat bubbles (`accent`), guest headline and lock badge.
+  - Removed the "A small social network" pill, the guest-home footer, and the "Private by design" side card.
+  - The guest home now fits one desktop viewport without scrolling.
+  - Profile action buttons moved below the cover banner.
+  - Checks: `pnpm typecheck` and `pnpm check:boundaries` (62 files) passed; Playwright screenshots of `/account` and `/` at 1440x900 (the full-page capture is exactly 900px, so there is no scroll).
+- Follow-up (same day): new `src/ui/components/auto-textarea.tsx` replaces the manually resizable text boxes. It grows with its content with no resize handle, up to a maximum height, then scrolls. Used for the message box (one line by default, up to 200px) and the post composer (up to 320px). Checks: `pnpm typecheck` and `pnpm check:boundaries` (63 files) passed. In Playwright, the message box measured 46px empty, 166px at 6 lines, and capped at 200px with scrolling at 14 lines, then returned to 46px when cleared.
+- Follow-up (same day): fixed a layout shift between pages. Cause: the scrollbar appeared on long pages (Home) and disappeared on short ones (Friends, Messages), which moved the centered layout sideways. Fix: `scrollbar-gutter: stable` on `html` in `app/globals.css`. Check: in Playwright at 1440x900, the logo and sidebar navigation are at x=96.5px on `/account` (scrolling) and on `/friends` and `/messages` (not scrolling).
+
+### 2026-12-06 - Architecture conformance check and dark mode
+- Agent / branch / worktree: primary agent, `main`, primary checkout, under the user's main-checkout exception.
+- **Conformance check against the assignment brief.** The copy in Downloads is byte-identical to `docs/references/Projet ASA 2026- MiniNet.pdf` (same SHA-256). Results:
+  - **Passes**
+    - Six components under `src/components/`.
+    - Provided and required ports in `src/architecture/ports/`.
+    - A single composition root (`src/infrastructure/composition/auth-runtime.ts`) that injects only interfaces. PostManager receives only `{ getFriendIds }`.
+    - All five functions are present.
+    - `pnpm check:boundaries` passes for 64 source files.
+    - The UI rework touched only `app/` pages and `src/ui`; feature data still flows through `/api` routes, then the ApplicationAPI facade, then the components.
+  - **Open issue: ACME file missing**
+    - `docs/architecture/mininet.acme` (171 lines) was deleted in commit a86b9f1 on 2026-11-29 and replaced by `docs/architecture/mininet.uml` (PlantUML).
+    - The brief (p. 2) asks for an architectural description such as an ACME specification of components, ports, roles and connectors, plus a UML/ADL diagram (p. 1: ACME, AADL, ArchiMate...).
+    - The PlantUML diagram covers the "diagram" half but does not model ports or connector roles.
+    - Links to `mininet.acme` are now broken in: `docs/architecture/README.md:329`, `final-audit.md:76`, `validation.md:42`, `docs/IMPLEMENTATION_PLAN.md`, `docs/report/README.md:7`, `docs/report/mininet-report.md:110`, and `AGENTS.md:222`.
+    - If the file is restored from `a86b9f1^`, `MessageServices` also needs the new `listConversations` operation.
+    - Not changed here; this awaits the user's decision.
+- **Dark mode** (presentation only):
+  - **Theme definition.** In `app/globals.css`: a `.dark` class-based variant, dark values for every colour token, and new `--color-on-accent` and `--color-selection` tokens. In dark mode the accent is lighter, so text on accent becomes dark to keep AA contrast.
+  - **No flash on load.** `app/layout.tsx` runs an inline script before first paint that applies the saved theme (key `mininet-theme`), falling back to the OS preference.
+  - **Toggle.** New `src/ui/components/theme-toggle.tsx`, a sun/moon button chosen by CSS so there is no hydration mismatch. It sits in the AppShell top bar and the guest home header.
+  - **Login and register pages.** No toggle there, at the user's request to keep them unchanged; they still follow the saved theme.
+  - **Other updates.** Avatars have dark tints. White text on the accent colour now uses the `on-accent` token.
+- Checks:
+  - `pnpm typecheck` passed. `pnpm check:boundaries` passed (64 files).
+  - In Playwright (1440x900) the theme is applied on `/account` and `/messages`, persists across reloads, and toggles back to light with no console errors or warnings.
+- Follow-up (same day): the guest home (`app/page.tsx`) no longer embeds the login form.
+  - The header "Log in" now links to `/login`; "Sign up" goes to `/register`.
+  - The card over the blurred preview is now a "Your feed is locked" prompt with a lock icon, "Log in" (`/login`) and "Create an account" (`/register`) buttons.
+  - `authentication.md` and `contracts.md` updated.
+  - Checks: `pnpm typecheck`; `pnpm check:boundaries` (64 files); Playwright clicked all four links and each reached the expected route.
+- Follow-up (same day): removed the gradient brand panel from the login/register layout (`src/ui/components/auth-shell.tsx`). It now uses the site's solid theme: surface panel with a divider line, the standard logo, the headline with "A little closer." in accent, accent-soft icon chips and muted text. It follows dark mode too. Deleted the now-unused `.brand-gradient`/`.brand-text` classes and the brand-violet/pink tokens from `app/globals.css`. Gradients left: only the fade at the bottom of the guest home's blurred preview. Checks: `pnpm typecheck`; `pnpm check:boundaries` (64 files); Playwright screenshots of `/login` in light and dark at 1440x900.
+- Follow-up (same day):
+  - **Guest home:** removed the "Log in"/"Sign up" buttons from the header in `app/page.tsx`; the locked-feed card already provides both. The header now has only the logo and the theme toggle.
+  - **Login/register left panel** (`src/ui/components/auth-shell.tsx`): the user rejected the dot texture and tilted mock-up and chose a bento feature grid instead:
+    - The headline and a subtitle sit above four token-styled tiles: Feed (skeleton lines), Friends (overlapping avatars and a "+" chip), Messages (two chat pills) and "Private by default".
+    - The decorative hints are `aria-hidden`.
+    - No gradients; works in light and dark mode.
+    - The whole column is centred in the panel (`max-w-xl`).
+  - Checks:
+    - `pnpm typecheck` and `pnpm check:boundaries` (64 files) passed.
+    - Playwright screenshots of `/login` at 1920 (light and dark), 1280 and 1024x768, and of `/register` at 1280. No horizontal overflow at any width.
+    - Two transient dev-overlay errors appeared while hot reload ran between edits; the final file compiles and renders.
+- Follow-up (same day): the user found the bento grid too much and asked only for a more interesting background.
+  - `auth-shell.tsx` is back to the simple panel (headline and three feature lines).
+  - It now has a decorative `NetworkBackdrop` SVG on the right side of the panel: a faint "social graph" of 8 nodes linked by lines, drawn with theme tokens (`stroke-line`, `fill-surface`, `fill-accent-soft`), `aria-hidden`, no gradients.
+  - Checks: `pnpm typecheck`, `pnpm check:boundaries` (64 files), and Playwright screenshots of `/login` at 1920 (light and dark), 1280 and 1024.
+- Follow-up (same day): fixed the banner's bottom border showing through the profile avatar in dark mode. Cause: the dark avatar tints are translucent (`/15` alpha). Fix: `app/account/page.tsx` wraps the large avatar in an opaque `bg-surface` circle with the ring. Checks: `pnpm typecheck`; `pnpm check:boundaries` (64 files); Playwright crops of the `/account` profile header in dark and light.

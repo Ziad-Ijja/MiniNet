@@ -1,16 +1,14 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DomainError } from "@/architecture/errors/domain-error";
 import { readSessionContext } from "@/components/application-api/auth-http";
 import { getAuthenticationRuntime } from "@/infrastructure/composition/auth-runtime";
-import { AuthShell } from "@/ui/components/auth-shell";
+import { AppShell, PageHeader } from "@/ui/components/app-shell";
 import { FeedPanel } from "@/ui/components/feed-panel";
-import { LogoutButton } from "@/ui/components/logout-button";
 
 export const dynamic = "force-dynamic";
-export default async function FeedPage() {
+async function requireActor() {
   try {
-    await getAuthenticationRuntime().api.requireIdentity(
+    return await getAuthenticationRuntime().api.requireIdentity(
       await readSessionContext(),
     );
   } catch (error) {
@@ -18,25 +16,20 @@ export default async function FeedPage() {
       redirect("/login");
     throw error;
   }
+}
+
+export default async function FeedPage() {
+  const { user } = await requireActor();
+  const viewer = { displayName: user.displayName, username: user.username };
   return (
-    <AuthShell wide>
-      <nav
-        aria-label="Your MiniNet"
-        className="flex flex-wrap items-center gap-5 text-sm font-semibold text-accent"
-      >
-        <Link href="/account">Your account</Link>
-        <Link href="/friends">Manage friends</Link>
-        <Link href="/messages">Messages</Link>
-        <LogoutButton />
-      </nav>
-      <h1 className="mt-8 text-4xl font-bold tracking-tight">
-        From your friends.
-      </h1>
-      <p className="mt-4 max-w-xl leading-relaxed text-muted">
-        Small updates, familiar faces. Share something and catch up with the
-        people you have added.
-      </p>
-      <FeedPanel />
-    </AuthShell>
+    <AppShell user={viewer} active="feed">
+      <div className="mb-6">
+        <PageHeader
+          title="Your feed"
+          description="Your posts and the latest from your friends."
+        />
+      </div>
+      <FeedPanel viewer={viewer} />
+    </AppShell>
   );
 }

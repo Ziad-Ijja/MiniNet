@@ -54,7 +54,11 @@ Only the token's SHA-256 hash is stored. Every protected request resolves the
 session against Storage and the injected clock; expiry is not delegated to browser
 cookie expiry or a cleanup job. Logout persists revocation, so replay fails.
 Responses are `no-store`; session responses vary by Cookie. The protected page is
-dynamic and redirects guests before rendering identity. Login/logout use full
+dynamic and redirects guests before rendering identity. The public home page is
+also dynamic: it resolves the optional session through `requireIdentity`, redirects
+signed-in users to `/account` (their home feed), and shows guests a locked feed
+preview with links to `/login` and `/register`. The blurred preview uses static, fictional sample
+posts embedded in the page; no real user content is sent to guests. Login/logout use full
 navigation so browser route state is invalidated.
 
 The cookie is HTTP-only, SameSite=Lax, path `/`, and has finite Max-Age/Expires.

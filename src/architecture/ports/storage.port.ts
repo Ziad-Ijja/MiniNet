@@ -1,6 +1,7 @@
 import type {
   Conversation,
   ConversationId,
+  ConversationSummary,
   Friendship,
   Message,
   Page,
@@ -82,6 +83,12 @@ export interface ConversationRepository {
     readonly conversation: Conversation;
     readonly message: Message;
   }>;
+  // Only conversations where userId is a participant, most recent activity first,
+  // stable (updatedAt, id) keyset ordering with a participant-scoped cursor.
+  listForParticipant(
+    userId: UserId,
+    page: PageQuery,
+  ): Promise<Page<ConversationSummary>>;
 }
 
 export interface MessageRepository {

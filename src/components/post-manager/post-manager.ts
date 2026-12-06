@@ -71,7 +71,9 @@ export class PostManager implements PostServices {
       throw new DomainError("VALIDATION_ERROR");
     // Every request re-resolves friendship membership, including later pages.
     const ids = await this.friendLookup.getFriendIds(actor.user.id);
-    const authors = [...new Set(ids)].filter((id) => id !== actor.user.id);
+    // The feed shows current friends' posts plus the actor's own posts, never
+    // unrelated users' posts (not a global feed).
+    const authors = [...new Set([...ids, actor.user.id])];
     // Storage validates cursor scope even for an empty friend set.
     return this.storage.posts.listByAuthorIds(authors, page);
   }

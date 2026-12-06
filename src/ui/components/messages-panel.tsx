@@ -4,15 +4,29 @@ import { useEffect, useRef, useState } from "react";
 import type {
   ApiResult,
   ConversationDto,
+  ConversationSummaryDto,
   MessageDto,
   PageDto,
   PublicUserDto,
 } from "@/components/application-api/dto";
+import { AutoTextarea } from "./auto-textarea";
+import { Avatar } from "./avatar";
+import { AlertIcon } from "./icons";
+import { relativeTime, ui } from "../styles";
 
-const button =
-  "min-h-11 cursor-pointer rounded-lg border border-line px-4 py-2 font-semibold hover:border-accent focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-60";
-const field =
-  "mt-2 block min-h-11 w-full rounded-lg border border-line bg-white px-3 py-2 focus-visible:outline-3 focus-visible:outline-accent";
+const button = ui.secondary;
+const primary = ui.primary;
+const field = ui.field;
+const iconProps = {
+  "aria-hidden": true,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
+
 async function request<T>(path: string, body?: unknown): Promise<T | null> {
   const response = await fetch(path, {
     method: body === undefined ? "GET" : "POST",
@@ -31,10 +45,24 @@ async function request<T>(path: string, body?: unknown): Promise<T | null> {
   return result.data;
 }
 
+function mergeById<T extends { id: string }>(
+  previous: readonly T[],
+  next: readonly T[],
+) {
+  return [...previous, ...next.filter((item) => !previous.some((old) => old.id === item.id))];
+}
+
 export function MessagesPanel({ ownId }: { ownId: string }) {
+  // Inbox (the caller's own conversations, most recent first).
+  const [inbox, setInbox] = useState<readonly ConversationSummaryDto[]>([]);
+  const [inboxCursor, setInboxCursor] = useState<string | null>(null);
+  const [inboxLoaded, setInboxLoaded] = useState(false);
+  const [composing, setComposing] = useState(false);
+  // New-message search.
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<readonly PublicUserDto[]>([]);
   const [searched, setSearched] = useState(false);
+  // Open conversation.
   const [recipient, setRecipient] = useState<PublicUserDto | null>(null);
   const [conversation, setConversation] = useState<ConversationDto | null>(
     null,
@@ -42,13 +70,46 @@ export function MessagesPanel({ ownId }: { ownId: string }) {
   const [messages, setMessages] = useState<readonly MessageDto[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [content, setContent] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const alert = useRef<HTMLParagraphElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (error) alert.current?.focus();
   }, [error]);
+
+  async function loadInbox(more = false) {
+    const page = (await request<PageDto<ConversationSummaryDto>>(
+      `/api/conversations${more && inboxCursor ? `?cursor=${encodeURIComponent(inboxCursor)}` : ""}`,
+    ))!;
+    setInbox((previous) => (more ? mergeById(previous, page.items) : page.items));
+    setInboxCursor(page.nextCursor);
+    setInboxLoaded(true);
+  }
+
+  useEffect(() => {
+    let active = true;
+    request<PageDto<ConversationSummaryDto>>("/api/conversations")
+      .then((page) => {
+        if (!active || !page) return;
+        setInbox(page.items);
+        setInboxCursor(page.nextCursor);
+        setInboxLoaded(true);
+      })
+      .catch(() => {
+        if (active)
+          setError(
+            "Your conversations could not be loaded. Choose Refresh to try again.",
+          );
+      })
+      .finally(() => {
+        if (active) setBusy(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function perform(action: () => Promise<void>) {
     setBusy(true);
@@ -64,6 +125,7 @@ export function MessagesPanel({ ownId }: { ownId: string }) {
       setBusy(false);
     }
   }
+
   async function open(user: PublicUserDto) {
     setRecipient(user);
     setConversation(null);
@@ -81,11 +143,23 @@ export function MessagesPanel({ ownId }: { ownId: string }) {
       setMessages(page.items);
       setCursor(page.nextCursor);
     }
+    requestAnimationFrame(() => heading.current?.focus());
   }
+
+  function backToInbox() {
+    setRecipient(null);
+    setComposing(false);
+    setSearched(false);
+    setQuery("");
+    void perform(() => loadInbox());
+  }
+
+  const showSearch = composing || (inboxLoaded && inbox.length === 0);
+
   return (
-    <div className="mt-10">
+    <div className="mt-6">
       <noscript>
-        <p>Enable JavaScript to find recipients and exchange messages.</p>
+        <p>Enable JavaScript to see your conversations and exchange messages.</p>
       </noscript>
       {error && (
         <p
@@ -93,108 +167,272 @@ export function MessagesPanel({ ownId }: { ownId: string }) {
           id="messages-error"
           role="alert"
           tabIndex={-1}
-          className="mb-6 rounded-lg border border-accent p-4 text-accent"
+          className={`${ui.alert} mb-6`}
         >
+          <AlertIcon className="mt-0.5 size-4" />
           {error}
         </p>
       )}
-      <p role="status" className="mb-4 min-h-6 text-sm text-muted">
-        {busy ? "Working…" : status}
-      </p>
-      <section
-        aria-labelledby="recipient-heading"
-        className="rounded-2xl border border-line bg-white p-5 sm:p-7"
-      >
-        <h2 id="recipient-heading" className="text-xl font-bold">
-          Find someone to message
-        </h2>
-        <form
-          className="mt-5"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (busy) return;
-            void perform(async () => {
-              setResults(
-                (await request<readonly PublicUserDto[]>(
-                  `/api/users/search?q=${encodeURIComponent(query.trim())}`,
-                ))!,
-              );
-              setSearched(true);
-            });
-          }}
-        >
-          <label htmlFor="message-recipient" className="text-sm font-semibold">
-            Name or username
-          </label>
-          <div className="flex flex-wrap items-end gap-3">
-            <input
-              id="message-recipient"
-              name="q"
-              maxLength={80}
-              required
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              className={`${field} min-w-0 flex-1 basis-40`}
-            />
-            <button
-              disabled={busy || !query.trim()}
-              className={`${button} bg-accent text-white`}
-            >
-              Search people
-            </button>
-          </div>
-        </form>
-        {searched &&
-          (results.length ? (
-            <ul className="mt-4 divide-y divide-line">
-              {results.map((user) => (
-                <li
-                  key={user.id}
-                  className="flex flex-wrap items-center justify-between gap-4 py-4"
+
+      {!recipient ? (
+        <>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-bold">Conversations</h2>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={busy}
+                className={`${button} inline-flex items-center gap-2 text-sm`}
+                onClick={() =>
+                  void perform(async () => {
+                    await loadInbox();
+                    setStatus("Conversations are up to date.");
+                  })
+                }
+              >
+                <svg {...iconProps} className="size-4">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                  <path d="M16 16h5v5" />
+                </svg>
+                <span className="sr-only sm:not-sr-only">Refresh</span>
+              </button>
+              {inbox.length > 0 && (
+                <button
+                  type="button"
+                  aria-expanded={composing}
+                  aria-controls="new-message"
+                  className={`${primary} inline-flex items-center gap-2 text-sm`}
+                  onClick={() => setComposing((value) => !value)}
                 >
-                  <div className="min-w-0 flex-1 basis-36 [overflow-wrap:anywhere]">
-                    <p className="font-bold">{user.displayName}</p>
-                    <p className="text-sm text-muted">@{user.username}</p>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    className={button}
-                    aria-label={`Message @${user.username}`}
-                    onClick={() => void perform(() => open(user))}
-                  >
-                    Message
+                  <svg {...iconProps} className="size-4">
+                    <path d="M12 5v14" />
+                    <path d="M5 12h14" />
+                  </svg>
+                  New<span className="hidden sm:inline"> message</span>
+                </button>
+              )}
+            </div>
+          </div>
+          <p
+            role="status"
+            className="mt-2 min-h-6 text-sm text-muted [overflow-wrap:anywhere]"
+          >
+            {busy ? "Working…" : status}
+          </p>
+
+          {showSearch && (
+            <section
+              id="new-message"
+              aria-labelledby="recipient-heading"
+              className="mt-2 mb-6 rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)] p-5 sm:p-6"
+            >
+              <h3 id="recipient-heading" className="text-lg font-bold">
+                {inbox.length ? "New message" : "Start your first conversation"}
+              </h3>
+              <form
+                className="mt-4"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (busy) return;
+                  void perform(async () => {
+                    setResults(
+                      (await request<readonly PublicUserDto[]>(
+                        `/api/users/search?q=${encodeURIComponent(query.trim())}`,
+                      ))!,
+                    );
+                    setSearched(true);
+                  });
+                }}
+              >
+                <label
+                  htmlFor="message-recipient"
+                  className="text-sm font-semibold"
+                >
+                  Name or username
+                </label>
+                <div className="mt-2 flex flex-wrap gap-3">
+                  <input
+                    id="message-recipient"
+                    name="q"
+                    maxLength={80}
+                    required
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    className={`${field} min-w-0 flex-1 basis-40`}
+                  />
+                  <button disabled={busy || !query.trim()} className={primary}>
+                    Search people
                   </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-5 text-muted">
-              No people found. Try another name or username.
-            </p>
-          ))}
-        <p className="mt-4 text-sm text-muted">
-          Up to 20 matches. You can message someone without adding them as a
-          friend.
-        </p>
-      </section>
-      {recipient ? (
+                </div>
+              </form>
+              {searched &&
+                (results.length ? (
+                  <ul className="mt-4 divide-y divide-line">
+                    {results.map((user) => (
+                      <li
+                        key={user.id}
+                        className="flex items-center justify-between gap-4 py-3"
+                      >
+                        <div className="flex min-w-0 items-center gap-3 [overflow-wrap:anywhere]">
+                          <Avatar
+                            displayName={user.displayName}
+                            username={user.username}
+                            size="sm"
+                          />
+                          <div className="min-w-0">
+                            <p className="font-bold">{user.displayName}</p>
+                            <p className="text-sm text-muted">
+                              @{user.username}
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          className={button}
+                          aria-label={`Message @${user.username}`}
+                          onClick={() => void perform(() => open(user))}
+                        >
+                          Message
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-4 text-muted">
+                    No people found. Try another name or username.
+                  </p>
+                ))}
+              <p className="mt-4 text-sm text-muted">
+                You can message anyone, not only friends.
+              </p>
+            </section>
+          )}
+
+          <section aria-label="Your conversations" aria-busy={busy}>
+            {!inboxLoaded && busy && (
+              <div aria-hidden="true" className="space-y-2">
+                {[0, 1, 2].map((key) => (
+                  <div
+                    key={key}
+                    className="flex items-center gap-3 rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)] p-4 motion-safe:animate-pulse"
+                  >
+                    <div className={`size-11 rounded-full ${ui.skeleton}`} />
+                    <div className="flex-1 space-y-2">
+                      <div className={`h-3 w-32 ${ui.skeleton}`} />
+                      <div className={`h-3 w-3/4 ${ui.skeleton}`} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {inboxLoaded && inbox.length === 0 && (
+              <p className="text-center text-sm text-muted">
+                No conversations yet. Search for someone above to say hello.
+              </p>
+            )}
+            {inbox.length > 0 && (
+              <ul className="space-y-2">
+                {inbox.map((item) => {
+                  const other = item.otherParticipant;
+                  const last = item.lastMessage;
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void perform(() => open(other))}
+                        aria-label={`Open conversation with ${other.displayName} (@${other.username})${
+                          last
+                            ? `. Last message${last.senderId === ownId ? " from you" : ""}: ${last.content}`
+                            : ""
+                        }`}
+                        className="flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)] p-4 text-left transition-colors duration-200 hover:border-accent focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait"
+                      >
+                        <Avatar
+                          displayName={other.displayName}
+                          username={other.username}
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-baseline justify-between gap-3">
+                            <span className="truncate font-bold">
+                              {other.displayName}
+                              <span className="ml-2 text-sm font-normal text-muted">
+                                @{other.username}
+                              </span>
+                            </span>
+                            <time
+                              dateTime={last?.createdAt ?? item.updatedAt}
+                              className="shrink-0 text-xs text-muted tabular-nums"
+                            >
+                              {relativeTime(last?.createdAt ?? item.updatedAt)}
+                            </time>
+                          </span>
+                          <span className="mt-1 block truncate text-sm text-muted">
+                            {last
+                              ? `${last.senderId === ownId ? "You: " : ""}${last.content}`
+                              : "No messages yet"}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {inboxCursor && (
+              <button
+                type="button"
+                disabled={busy}
+                className={`${button} mt-4 w-full`}
+                onClick={() => void perform(() => loadInbox(true))}
+              >
+                Load more conversations
+              </button>
+            )}
+          </section>
+        </>
+      ) : (
         <section
           aria-labelledby="conversation-heading"
           aria-busy={busy}
-          className="mt-10 [overflow-wrap:anywhere]"
+          className="[overflow-wrap:anywhere]"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2
-              id="conversation-heading"
-              className="min-w-0 text-2xl font-bold"
-            >
-              Conversation with @{recipient.username}
-            </h2>
+          <button
+            type="button"
+            onClick={backToInbox}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 font-semibold text-accent hover:bg-surface focus-visible:outline-3 focus-visible:outline-accent"
+          >
+            <svg {...iconProps} className="size-5">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+            Back to conversations
+          </button>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)] p-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <Avatar
+                displayName={recipient.displayName}
+                username={recipient.username}
+              />
+              <div className="min-w-0">
+                <h2
+                  id="conversation-heading"
+                  ref={heading}
+                  tabIndex={-1}
+                  className="font-bold focus:outline-none"
+                >
+                  {recipient.displayName}
+                </h2>
+                <p className="text-sm text-muted">@{recipient.username}</p>
+              </div>
+            </div>
             <button
               type="button"
               disabled={busy}
-              className={button}
+              className={`${button} text-sm`}
               onClick={() =>
                 void perform(async () => {
                   await open(recipient);
@@ -202,39 +440,55 @@ export function MessagesPanel({ ownId }: { ownId: string }) {
                 })
               }
             >
-              Refresh conversation
+              Refresh
             </button>
           </div>
-          <p className="mt-3 text-sm text-muted">
-            Only you and this person can read these messages. History starts
-            with the oldest messages; refresh to check for replies.
+          <p
+            role="status"
+            className="mt-2 min-h-6 text-sm text-muted [overflow-wrap:anywhere]"
+          >
+            {busy ? "Working…" : status || "Only you and this person can read these messages."}
           </p>
+
           {messages.length ? (
-            <ol aria-label="Message history" className="mt-6 space-y-4">
-              {messages.map((message) => (
-                <li
-                  key={message.id}
-                  className={`rounded-xl border border-line p-4 ${message.senderId === ownId ? "bg-accent/5" : "bg-white"}`}
-                >
-                  <div className="flex flex-wrap justify-between gap-2 text-sm">
-                    <span className="font-bold">
-                      {message.senderId === ownId
-                        ? "You"
-                        : `@${recipient.username}`}
-                    </span>
-                    <time dateTime={message.createdAt} className="text-muted">
-                      {new Date(message.createdAt).toLocaleString()}
-                    </time>
-                  </div>
-                  <p className="mt-2 whitespace-pre-wrap leading-relaxed">
-                    {message.content}
-                  </p>
-                </li>
-              ))}
+            <ol aria-label="Message history" className="mt-2 space-y-3">
+              {messages.map((message) => {
+                const mine = message.senderId === ownId;
+                return (
+                  <li
+                    key={message.id}
+                    className={`flex ${mine ? "justify-end" : "justify-start"}`}
+                  >
+                    <div
+                      className={`max-w-[85%] rounded-2xl px-4 py-3 ${
+                        mine
+                          ? "rounded-br-md bg-accent text-on-accent"
+                          : "rounded-bl-md border border-line bg-surface shadow-[var(--shadow-card)]"
+                      }`}
+                    >
+                      <span className="sr-only">
+                        {mine ? "You" : `@${recipient.username}`}:{" "}
+                      </span>
+                      <p className="whitespace-pre-wrap leading-relaxed">
+                        {message.content}
+                      </p>
+                      <time
+                        dateTime={message.createdAt}
+                        className={`mt-1 block text-xs ${mine ? "text-on-accent/80" : "text-muted"}`}
+                      >
+                        {new Date(message.createdAt).toLocaleString(undefined, {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })}
+                      </time>
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
           ) : (
             !busy && (
-              <p className="mt-6 text-muted">
+              <p className="mt-6 rounded-2xl border border-dashed border-line bg-surface p-6 text-center text-muted">
                 No messages yet. Write the first one below.
               </p>
             )
@@ -243,19 +497,13 @@ export function MessagesPanel({ ownId }: { ownId: string }) {
             <button
               type="button"
               disabled={busy}
-              className={`${button} mt-5`}
+              className={`${button} mt-5 w-full`}
               onClick={() =>
                 void perform(async () => {
                   const page = (await request<PageDto<MessageDto>>(
                     `/api/conversations/${conversation.id}/messages?cursor=${encodeURIComponent(cursor)}`,
                   ))!;
-                  setMessages((previous) => [
-                    ...previous,
-                    ...page.items.filter(
-                      (message) =>
-                        !previous.some((old) => old.id === message.id),
-                    ),
-                  ]);
+                  setMessages((previous) => mergeById(previous, page.items));
                   setCursor(page.nextCursor);
                   setStatus("More messages loaded.");
                 })
@@ -264,10 +512,11 @@ export function MessagesPanel({ ownId }: { ownId: string }) {
               Load more messages
             </button>
           )}
+
           <form
             method="post"
             action="/api/messages"
-            className="mt-8"
+            className="mt-6 rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)] p-4"
             onSubmit={(event) => {
               event.preventDefault();
               if (busy) return;
@@ -295,33 +544,30 @@ export function MessagesPanel({ ownId }: { ownId: string }) {
             <label htmlFor="message-content" className="text-sm font-semibold">
               Your message
             </label>
-            <textarea
+            <AutoTextarea
               id="message-content"
               name="content"
               value={content}
               onChange={(event) => setContent(event.target.value)}
               maxLength={2000}
-              rows={4}
+              rows={1}
+              maxHeight={200}
               required
               disabled={busy}
-              className={`${field} resize-y`}
+              placeholder="Write a message…"
+              className={`${field} mt-2`}
               aria-describedby="message-help"
             />
-            <p id="message-help" className="mt-2 text-sm text-muted">
-              Up to 2,000 characters.
-            </p>
-            <button
-              disabled={busy || !content.trim()}
-              className={`${button} mt-4 bg-accent text-white`}
-            >
-              Send message
-            </button>
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <p id="message-help" className="text-sm text-muted tabular-nums">
+                {content.length}/2000
+              </p>
+              <button disabled={busy || !content.trim()} className={primary}>
+                Send
+              </button>
+            </div>
           </form>
         </section>
-      ) : (
-        <p className="mt-8 text-muted">
-          Choose someone above to open your private conversation.
-        </p>
       )}
     </div>
   );

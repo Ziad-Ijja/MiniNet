@@ -22,7 +22,7 @@ export function canonicalPair(a: string, b: string): [string, string] {
 }
 
 export function scopeHash(
-  kind: "feed" | "messages",
+  kind: "feed" | "messages" | "inbox",
   ids: readonly string[],
 ): string {
   return createHash("sha256")

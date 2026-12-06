@@ -23,6 +23,7 @@ is oldest `(createdAt, id)` first, default 20 and maximum 50 per page.
 |---|---|
 | `POST /api/messages` | Exactly `{ recipientId, content }`; returns safe MessageDto, 201 |
 | `GET /api/conversations?recipientId=...` | Resolve only the caller's pair; null before the first message |
+| `GET /api/conversations` (no `recipientId`) | Caller's own conversation list, most recent activity first; optional bounded limit/cursor |
 | `GET /api/conversations/:conversationId/messages` | Participant-only history; optional bounded limit/cursor |
 
 These routes delegate to `message-http.ts` and `message-api.ts` inside
@@ -37,13 +38,31 @@ create/use the caller's pair. Public search uses UserManager independently.
 projection remains exclusive to PostManager. No schema migration, new component,
 connector or shared service operation was needed.
 
+## Conversation list (inbox)
+
+`MessageServices.listConversations(actor, page)` takes no user ID: MessageService
+always passes the validated `actor.user.id` to Storage's
+`ConversationRepository.listForParticipant`. Storage returns only conversations
+where that user is a participant, as `ConversationSummary` (conversation, the
+other participant's public profile, latest message). Ordering is
+`(updatedAt desc, id desc)` with limit+1 lookahead (default 20, maximum 50) and an
+opaque cursor scoped to the participant (`scopeHash("inbox", [userId])`), whose
+anchor must belong to that participant. `updated_at` is already bumped by both
+message write paths, so no migration was needed. This adds one operation to the
+existing MessageCall and RepoMessage connectors. No component or connector was
+added and FriendLookup is still not used. Known limitation: ordering follows
+recent activity, so a conversation that receives a message while later pages are
+being loaded can move. Refresh restarts from the first page.
+
 ## Browser interaction
 
 `app/messages/page.tsx` enters ApplicationAPI.requireIdentity before rendering.
 `MessagesPanel` uses HTTP for recipient search, pair resolution, history and sends.
-Search does not expose private account fields. Pick the same recipient after a
-page reload to reopen the persisted conversation; recipient selection is local UI
-state. Empty history invites the first message. History paginates forward from
+Search does not expose private account fields. The page opens on the caller's
+conversation list, with an avatar, a last-message preview and a time for each
+entry. Selecting an entry opens its history, and Back returns to the list, which
+is reloaded so the latest activity comes first. "New message" reveals the
+recipient search, which is shown directly when there are no conversations yet. Empty history invites the first message. History paginates forward from
 oldest to newest; refresh reloads the first page and load-more reaches later pages.
 When later pages remain, a successful send announces that load-more reaches it.
 There is no realtime polling or automatic friendship restriction.
