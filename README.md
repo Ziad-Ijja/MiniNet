@@ -40,15 +40,26 @@ Ouvrir [http://localhost:3000](http://localhost:3000). Les migrations et les don
 
 Prérequis : Node.js 22 et PostgreSQL installé et démarré localement. Depuis la racine du projet :
 
+### Windows
+
 ```powershell
 Copy-Item .env.example .env
 npm install --global pnpm@12.15.0
 pnpm install --frozen-lockfile
 pnpm db:generate
-pnpm db:up
 pnpm db:deploy
 pnpm db:seed
 pnpm dev
 ```
 
-`pnpm db:up` démarre PostgreSQL via Docker Compose. Si tu ne veux utiliser aucun composant Docker, démarre PostgreSQL installé sur ta machine et configure `DATABASE_URL` dans `.env` avec ses paramètres de connexion, puis exécute les commandes à partir de `pnpm db:deploy`. Ouvrir [http://localhost:3000](http://localhost:3000). Arrêter le serveur avec `Ctrl+C`; `pnpm db:down` arrête la base lancée par Compose.
+### Linux
+
+```bash
+cp .env.example .env
+npm install --global pnpm@12.15.0
+pnpm install --frozen-lockfile
+pnpm db:generate
+pnpm db:deploy
+pnpm db:seed
+pnpm dev
+```
