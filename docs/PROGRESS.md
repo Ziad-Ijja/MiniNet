@@ -1008,6 +1008,14 @@ Append an entry for each subsequent working session or meaningful handoff:
   - `authentication.md` and `contracts.md` updated.
   - Checks: `pnpm typecheck`; `pnpm check:boundaries` (64 files); Playwright clicked all four links and each reached the expected route.
 - Follow-up (same day): removed the gradient brand panel from the login/register layout (`src/ui/components/auth-shell.tsx`). It now uses the site's solid theme: surface panel with a divider line, the standard logo, the headline with "A little closer." in accent, accent-soft icon chips and muted text. It follows dark mode too. Deleted the now-unused `.brand-gradient`/`.brand-text` classes and the brand-violet/pink tokens from `app/globals.css`. Gradients left: only the fade at the bottom of the guest home's blurred preview. Checks: `pnpm typecheck`; `pnpm check:boundaries` (64 files); Playwright screenshots of `/login` in light and dark at 1440x900.
+
+### 2026-12-06 - Translate database setup scripts to English
+- Agent / branch / worktree: primary agent, `main`, primary checkout `C:\dev\VisualStudioCode\coding\MiniNet`, under the user's active main-checkout exception.
+- Stage and status: maintenance; Stages 1-10 remain complete with no stage status change.
+- Completed: translated the user-facing messages in `scripts/setup-db.ps1` and `scripts/setup-db.sh` into English. Database setup commands and behavior were left unchanged.
+- Verification: searched both scripts for the previous French message text; no matches found. No script execution or automated tests were run for this text-only change.
+- Remaining / blockers: the two setup scripts were untracked before this change and remain untracked.
+- Next concrete action: none.
 - Follow-up (same day):
   - **Guest home:** removed the "Log in"/"Sign up" buttons from the header in `app/page.tsx`; the locked-feed card already provides both. The header now has only the logo and the theme toggle.
   - **Login/register left panel** (`src/ui/components/auth-shell.tsx`): the user rejected the dot texture and tilted mock-up and chose a bento feature grid instead:

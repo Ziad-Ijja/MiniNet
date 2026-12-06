@@ -38,28 +38,81 @@ Ouvrir [http://localhost:3000](http://localhost:3000). Les migrations et les don
 
 ## Lancer sans Docker
 
-Prérequis : Node.js 22 et PostgreSQL installé et démarré localement. Depuis la racine du projet :
+### Prérequis
 
-### Windows
+- Node.js 22
+- PostgreSQL installé et démarré localement
+- pnpm 12.15.0
+
+### Windows (PowerShell)
+
+Depuis la racine du projet, exécuter :
 
 ```powershell
 Copy-Item .env.example .env
 npm install --global pnpm@12.15.0
 pnpm install --frozen-lockfile
 pnpm db:generate
-pnpm db:deploy
-pnpm db:seed
-pnpm dev
 ```
 
-### Linux
+Initialiser le rôle et la base de données PostgreSQL :
+
+```powershell
+.\scripts\setup-db.ps1
+```
+
+Le script demande le mot de passe de l'utilisateur administrateur PostgreSQL (`postgres`), défini lors de l'installation de PostgreSQL.
+
+### Linux (Bash)
+
+Depuis la racine du projet, exécuter :
 
 ```bash
 cp .env.example .env
 npm install --global pnpm@12.15.0
 pnpm install --frozen-lockfile
 pnpm db:generate
+```
+
+Initialiser le rôle et la base de données PostgreSQL :
+
+```bash
+chmod +x scripts/setup-db.sh
+./scripts/setup-db.sh
+```
+
+Le script utilise `sudo` pour exécuter les commandes PostgreSQL avec le compte système `postgres`. Le mot de passe administrateur peut être demandé par `sudo`, selon la configuration du système.
+
+### Initialisation et démarrage
+
+Sur Windows comme sur Linux, depuis la racine du projet :
+
+```bash
 pnpm db:deploy
 pnpm db:seed
 pnpm dev
 ```
+
+L'application est accessible à l'adresse suivante : http://localhost:3000
+
+Arrêter le serveur avec `Ctrl+C`.
+
+### Configuration de la base de données
+
+Le fichier `.env.example` fournit les paramètres par défaut pour le développement local :
+
+```env
+DATABASE_URL="postgresql://mininet:mininet@localhost:5432/mininet?schema=public"
+APP_ORIGIN="http://localhost:3000"
+POSTGRES_USER=mininet
+POSTGRES_PASSWORD=mininet
+POSTGRES_DB=mininet
+POSTGRES_PORT=5432
+```
+
+Les scripts `setup-db.ps1` et `setup-db.sh` créent le rôle PostgreSQL `mininet` et la base de données `mininet` avec les identifiants correspondants.
+
+Le mot de passe administrateur PostgreSQL (`postgres`) est uniquement utilisé pour l'initialisation. Il n'est ni stocké dans `.env`, ni utilisé par l'application.
+
+
+
