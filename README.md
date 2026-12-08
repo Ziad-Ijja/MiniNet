@@ -6,7 +6,7 @@ MiniNet est un réseau social simple : les utilisateurs créent un compte, publi
 
 L’application est un **monolithe modulaire** : les composants sont séparés par responsabilités, mais tournent ensemble dans une seule application.
 
-![uml](docs\architecture\diagrams\components.png)
+![uml](https://github.com/Ziad-Ijja/MiniNet/blob/main/docs/architecture/diagrams/components.png)
 
 - **ApplicationAPI** reçoit les requêtes HTTP, vérifie la session, appelle les services et prépare les réponses.
 - **UserManager** gère les comptes et les sessions. **FriendManager** gère les amitiés mutuelles. **PostManager** gère les publications et le fil réservé aux amis. **MessageService** gère les conversations privées.
