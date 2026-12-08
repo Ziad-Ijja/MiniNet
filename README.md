@@ -101,5 +101,6 @@ Les scripts `setup-db.ps1` et `setup-db.sh` créent le rôle PostgreSQL `mininet
 
 Le mot de passe administrateur PostgreSQL (`postgres`) est uniquement utilisé pour l'initialisation. Il n'est ni stocké dans `.env`, ni utilisé par l'application.
 
+---
 
 
