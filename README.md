@@ -6,20 +6,7 @@ MiniNet est un réseau social simple : les utilisateurs créent un compte, publi
 
 L’application est un **monolithe modulaire** : les composants sont séparés par responsabilités, mais tournent ensemble dans une seule application.
 
-```mermaid
-flowchart LR
-    Web[Client web] -->|HTTP| API[ApplicationAPI<br/>routes et facade]
-    API -->|appels internes| User[UserManager]
-    API -->|appels internes| Post[PostManager]
-    API -->|appels internes| Friend[FriendManager]
-    API -->|appels internes| Message[MessageService]
-    Post -->|FriendLookup| Friend
-    User -->|repositories| Storage[Storage]
-    Post -->|repositories| Storage
-    Friend -->|repositories| Storage
-    Message -->|repositories| Storage
-    Storage -->|Prisma et SQL| DB[(PostgreSQL)]
-```
+![uml](docs\architecture\diagrams\components.png)
 
 - **ApplicationAPI** reçoit les requêtes HTTP, vérifie la session, appelle les services et prépare les réponses.
 - **UserManager** gère les comptes et les sessions. **FriendManager** gère les amitiés mutuelles. **PostManager** gère les publications et le fil réservé aux amis. **MessageService** gère les conversations privées.
